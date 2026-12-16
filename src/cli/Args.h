@@ -12,7 +12,9 @@ class Args {
 public:
     Args(int argc, char **argv);
 
+    bool empty();
     Fallible<std::string> next();
+    Fallible<std::string> peek();
 };
 
 } // namespace yabs
