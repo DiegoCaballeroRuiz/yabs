@@ -13,4 +13,6 @@ int main(int argc, char **argv) {
 
         arg = args.next();
     }
+
+    std::cout << failure_reason() << '\n';
 }

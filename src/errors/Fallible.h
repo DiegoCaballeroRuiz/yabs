@@ -1,41 +1,50 @@
 #include <string>
+
 namespace yabs {
 
-    template <typename T> 
-    struct Fallible {
-        T value;
-        bool ok;
-        std::string reason;
+// Error hanlding class for the `yabs` cli app
+template <typename T> 
+struct Fallible {
+    // Wether the value succeeded to be provided
+    bool ok;
 
-        T ok_or(T other) {
-            if(ok) return value;
-            else return other;
-        };
+    // The value, only valid if `ok` is true
+    T value;
+
+    Fallible<T>() = default;
+
+    // Returns the instance's value field if instance is ok, returns `otherwise` otherwise
+    T ok_or(T otherwise) {
+        if(ok) return value;
+        else return otherwise;
     };
+};
 
-    template<typename T>
-    Fallible<T> ok(T value) {
-        return Fallible<T> {
-            .value = value,
-                .ok = true,
-                .reason = "",
-        };
-    }
+// Read the last reason why a Fallible was constructed via the fail() method
+inline std::string& failure_reason() {
+    static thread_local std::string reason;
+    return reason;
+}
 
-    template<typename T>
-    Fallible<T> fail() {
-        return Fallible<T> {
-            .ok = false,
-                .reason = "",
-        };
-    }
+// Succeed to construct a return value by moving it into the fallible (will probably change to copy if needed later)
+template<typename T>
+Fallible<T> ok(T&& value) {
+    Fallible<T> result;
+    result.ok = true;
+    result.value = value;
 
-    template<typename T>
-    Fallible<T> fail(std::string reason) {
-        return Fallible<T> {
-            .ok = false,
-            .reason = reason,
-        };
-    }
+    return result;
+}
+
+// Fail to construct a value and optionally provide a reason as to why it failed
+template<typename T>
+Fallible<T> fail(std::string reason = "Failure reason not specified") {
+    failure_reason() = reason;
+
+    Fallible<T> result;
+    result.ok = false;
+
+    return result;
+}
 
 } // namespace yabs
