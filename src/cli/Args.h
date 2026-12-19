@@ -1,8 +1,7 @@
 #pragma once
 
 #include <string>
-
-#include "Fallible.h"
+#include <optional>
 
 namespace yabs {
 
@@ -15,8 +14,8 @@ public:
     Args(int argc, char **argv);
 
     bool empty();
-    Fallible<std::string> next();
-    Fallible<std::string> peek();
+    std::optional<std::string> next();
+    std::optional<std::string> peek();
 };
 
 } // namespace yabs

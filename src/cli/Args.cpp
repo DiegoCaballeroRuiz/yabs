@@ -1,4 +1,5 @@
 #include "Args.h"
+#include <optional>
 
 using namespace yabs;
 
@@ -12,15 +13,14 @@ Args::empty() {
     return index >= argc;
 }
 
-
-Fallible<std::string> 
+std::optional<std::string>
 Args::next() {
-    if(index >= argc) return fail<std::string>("No more args!");
-    return ok(std::string(argv[index++]));
+    if(index >= argc) return std::nullopt;
+    return std::string(argv[index++]);
 }
 
-Fallible<std::string> 
+std::optional<std::string>
 Args::peek() {
-    if(index+1 >= argc) return fail<std::string>("No more args!");
-    return ok(std::string(argv[index+1]));
+    if(index+1 >= argc) return std::nullopt;
+    return std::string(argv[index+1]);
 }
