@@ -9,7 +9,7 @@
 
 namespace yabs {
 
-class ArgHandler {
+class ArgParser {
     using FlagType = std::variant<std::string*, int*, bool*>;
     struct FlagSlot {
         std::string description;
@@ -27,13 +27,13 @@ class ArgHandler {
     std::vector<PositionalSlot> positional;
     FlagMap flags;
 
-    bool handle_positional(Args& args);
-    bool handle_flags(Args& args);
+    bool parse_positional(Args& args);
+    bool parse_flags(Args& args);
 public:
-    ArgHandler(const std::string& program_name);
+    ArgParser(const std::string& program_name);
 
     void print_usage();
-    bool handle(Args& args);
+    bool parse(Args& args);
 
     void register_positional(const std::string& name, std::string* value, const std::string& description);
 

@@ -2,20 +2,20 @@
 #include <iostream>
 
 #include "Args.h"
-#include "ArgHandler.h"
+#include "ArgParser.h"
 
 const std::array<std::string, 4> VALID_CMDS = {"init", "new", "build", "help"};
 
 int main(int argc, char **argv) {
     yabs::Args args(argc, argv);
-    yabs::ArgHandler handler("yabs");
+    yabs::ArgParser parser("yabs");
 
     std::string subcommand;
-    handler.register_positional("SUBCOMMAND", &subcommand, "subcommand to run");
+    parser.register_positional("SUBCOMMAND", &subcommand, "subcommand to run");
 
-    bool ok = handler.handle(args);
+    bool ok = parser.parse(args);
     if(!ok) {
-        handler.print_usage();
+        parser.print_usage();
         return 1;
     }
 

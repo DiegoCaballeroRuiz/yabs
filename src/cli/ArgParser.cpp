@@ -1,4 +1,4 @@
-#include "ArgHandler.h"
+#include "ArgParser.h"
 
 #include <cassert>
 #include <iostream>
@@ -6,12 +6,12 @@
 
 using namespace yabs;
 
-ArgHandler::ArgHandler(const std::string& program_name) 
+ArgParser::ArgParser(const std::string& program_name) 
     : program_name(program_name), positional(), flags() 
 {}
 
 void 
-ArgHandler::print_usage() {
+ArgParser::print_usage() {
     std::cout << "Usage: " << program_name;
     for(auto arg : positional)
         std::cout << " <" << arg.name << ">";
@@ -38,7 +38,7 @@ ArgHandler::print_usage() {
 }
 
 bool 
-ArgHandler::handle_positional(Args& args) {
+ArgParser::parse_positional(Args& args) {
     for(auto& required : positional) {
         auto arg = args.next();
         if(!arg) {
@@ -53,7 +53,7 @@ ArgHandler::handle_positional(Args& args) {
 }
 
 bool 
-ArgHandler::handle_flags(Args& args) {
+ArgParser::parse_flags(Args& args) {
     while(auto flag_name = args.next()) {
         if(!flags.count(*flag_name)) {
             std::cerr << "ERROR: Unkown flag `" << *flag_name << "`\n";
@@ -92,12 +92,12 @@ ArgHandler::handle_flags(Args& args) {
 }
 
 bool
-ArgHandler::handle(Args& args) {
-    if(!handle_positional(args)) return false;
-    return handle_flags(args);
+ArgParser::parse(Args& args) {
+    if(!parse_positional(args)) return false;
+    return parse_flags(args);
 }
 
 void 
-ArgHandler::register_positional(const std::string& name, std::string* value, const std::string& description) {
+ArgParser::register_positional(const std::string& name, std::string* value, const std::string& description) {
     positional.push_back(PositionalSlot{name, value, description});
 }
