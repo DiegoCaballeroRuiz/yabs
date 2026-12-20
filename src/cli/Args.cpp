@@ -4,7 +4,7 @@
 using namespace yabs;
 
 Args::Args(int argc, char **argv) 
-    : argc(argc), argv(argv), index(0)
+    : argc(argc-1), argv(argv+1), index(0)
 {}
 
 
