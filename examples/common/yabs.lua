@@ -14,59 +14,59 @@
 ---@class WaitOpts
 ---@field step WaitStep
 
------------
---- JOB ---
------------
+------------
+--- TASK ---
+------------
 
----@class job
-local job = {}
-job.__index = job
+---@class task
+local task = {}
+task.__index = task
 
---- Get the name of the job
+--- Get the name of the task
 --- @return string
-function job:job_name() end
+function task:task_name() end
 
 --- Set the language version for the compiler
 ---@param version Version
-function job:set_language_version(version) end
+function task:set_language_version(version) end
 
 --- Add a new src directory
 ---@param dir string | Dir
 ---@param opts? AppendDirOpt
-function job:add_src_dir(dir, opts) end
+function task:add_src_dir(dir, opts) end
 
 --- Add a new include directory
 ---@param dir string | Dir
 ---@param opts? AppendDirOpt
-function job:add_include_dir(dir, opts) end
+function task:add_include_dir(dir, opts) end
 
---- Add a new library directory (where the job looks for .a/.lib files to link against)
+--- Add a new library directory (where the taks looks for .a/.lib files to link against)
 ---@param dir string | Dir
 ---@param opts? AppendDirOpt
-function job:add_lib_dir(dir, opts) end
+function task:add_lib_dir(dir, opts) end
 
 --- Set the name of the output binary file
 ---@param name string
-function job:set_output_name(name) end
+function task:set_output_name(name) end
 
 --- Sets the "type" of the output binary file between static lib, dynamic lib and executable
 ---@param type OutputType
-function job:set_output_type(type) end
+function task:set_output_type(type) end
 
 --- Set the output directory of the executable
 ---@param dir string | Dir
-function job:set_output_dir(dir) end
+function task:set_output_dir(dir) end
 
---- Wait for a job before doing actions on this one
----@param job job
+--- Wait for a task before doing actions on this one
+---@param task task
 ---@param opts WaitOpts
-function job:wait_for(job, opts) end
+function task:wait_for(task, opts) end
 
 ------------
 --- Yabs --- 
 ------------
 
----@class yabs : job
+---@class yabs : task
 local yabs = {}
 yabs.__index = yabs
 
@@ -80,9 +80,9 @@ function yabs.dir(...) end
 ---@return Profile
 function yabs.build_profile() end
 
---- Create a new job
+--- Create a new task
 ---@param name string
----@return job
-function yabs.create_job(name) end
+---@return task
+function yabs.create_task(name) end
 
 return yabs

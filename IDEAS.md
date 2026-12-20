@@ -17,5 +17,5 @@ Being able to call `yabs build (--debug)` or `yabs build --release` without havi
 | **Output dir**    | target/debug | target/release |
 
 
-# Job system
-Please look at `./examples/jobs.lua`
+# Task system
+Please look at `./examples/tasks.lua`
