@@ -11,7 +11,7 @@ ArgParser::ArgParser(const std::string& program_name)
 {}
 
 void 
-ArgParser::print_usage() {
+ArgParser::print_usage() const {
     std::cout << "Usage: " << program_name;
     for(auto arg : positional)
         std::cout << " <" << arg.name << ">";

@@ -32,7 +32,7 @@ class ArgParser {
 public:
     ArgParser(const std::string& program_name);
 
-    void print_usage();
+    void print_usage() const;
     bool parse(Args& args);
 
     void register_positional(const std::string& name, std::string* value, const std::string& description);

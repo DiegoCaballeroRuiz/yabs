@@ -1,10 +1,8 @@
-#include <array>
 #include <iostream>
 
 #include "Args.h"
 #include "ArgParser.h"
-
-const std::array<std::string, 4> VALID_CMDS = {"init", "new", "build", "help"};
+#include "Subcommands.h"
 
 int main(int argc, char **argv) {
     yabs::Args args(argc, argv);
@@ -13,20 +11,23 @@ int main(int argc, char **argv) {
     std::string subcommand;
     parser.register_positional("SUBCOMMAND", &subcommand, "subcommand to run");
 
-    bool ok = parser.parse(args);
-    if(!ok) {
+    if(!parser.parse(args)) {
         parser.print_usage();
+        yabs::print_subcommands();
         return 1;
     }
 
-    for(std::string cmd : VALID_CMDS) {
-        if(subcommand == cmd) {
-            std::cout << "Valid command";
-            return 0;
+    for(yabs::Subcommand command : yabs::SUBCOMMANDS) {
+        if(subcommand == command.name) {
+            if(command.func(args))
+                return 0;
+
+            std::cerr << "Something went wrong during subcommand `" << subcommand << "`\n";
+            return 1;
         }
     }
 
-    std::cerr << "Unkown command `" << subcommand << "`\n";
-    std::cout << "Available subcommands will be printed soon!\n";
+    std::cerr << "Unknown subcommand `" << subcommand << "`\n";
+    yabs::print_subcommands();
     return 1;
 }
