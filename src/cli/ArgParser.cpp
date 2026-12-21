@@ -39,6 +39,9 @@ ArgParser::print_usage() const {
 
 bool 
 ArgParser::parse_positional(Args& args) {
+    if(positional.empty()) 
+        return true;
+
     for(auto& required : positional) {
         auto arg = args.next();
         if(!arg) {
@@ -54,6 +57,9 @@ ArgParser::parse_positional(Args& args) {
 
 bool 
 ArgParser::parse_flags(Args& args) {
+    if(flags.empty()) 
+        return true;
+
     while(auto flag_name = args.next()) {
         if(!flags.count(*flag_name)) {
             std::cerr << "ERROR: Unkown flag `" << *flag_name << "`\n";
