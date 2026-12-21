@@ -16,8 +16,7 @@ namespace yabs {
     bool subcommand_init(Args &args);
     bool subcommand_new(Args &args);
     bool subcommand_build(Args &args);
-
-    void print_subcommands();
+    bool subcommand_run(Args &args);
 
     inline constexpr std::array SUBCOMMANDS{
         yabs::Subcommand{
@@ -37,6 +36,14 @@ namespace yabs {
             "build the project on this directory with yabs",
             subcommand_build
         },
+
+        yabs::Subcommand {
+            "run",
+            "build the project on this directory with yabs and then execute the output binary file",
+            subcommand_run,
+        },
     };
+
+    void print_subcommands();
 
 } // namespace yabs
