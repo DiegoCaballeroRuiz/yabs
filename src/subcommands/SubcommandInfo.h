@@ -9,6 +9,7 @@
 #include "Init.h"
 #include "New.h"
 #include "Run.h"
+#include "Help.h"
 
 namespace yabs {
 
@@ -26,6 +27,12 @@ namespace yabs {
     };
 
     inline constexpr std::array SUBCOMMANDS {
+        yabs::SubcommandInfo{
+            "help",
+            "display the help message of a given subcommand",
+            construct_subcommand<Help>,
+        },
+
         yabs::SubcommandInfo{
             "init",
             "initialize a directory for a project that uses yabs as the build system",

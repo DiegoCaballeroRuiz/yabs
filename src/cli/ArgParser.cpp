@@ -44,7 +44,7 @@ ArgParser::parse_positional(Args& args) {
 
     for(auto& required : positional) {
         auto arg = args.next();
-        if(!arg) {
+        if(!arg.has_value()) {
             std::cerr << "ERROR: failed to provide a value for required argument `" << required.name << "`\n";
             return false;
         }

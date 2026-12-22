@@ -13,6 +13,11 @@ Args::empty() {
     return index >= argc;
 }
 
+void 
+Args::clear() {
+    index = argc;
+}
+
 std::optional<std::string>
 Args::next() {
     if(index >= argc) return std::nullopt;

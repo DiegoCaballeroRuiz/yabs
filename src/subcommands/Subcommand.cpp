@@ -21,3 +21,7 @@ bool Subcommand::execute() {
     std::cerr << "Tried to run execute on non implemented subcommand\n";
     return false;
 }
+
+void Subcommand::print_usage() const {
+    parser.print_usage();
+}
