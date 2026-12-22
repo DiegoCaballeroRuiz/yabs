@@ -2,7 +2,8 @@
 
 #include "Args.h"
 #include "ArgParser.h"
-#include "Subcommands.h"
+#include "Subcommand.h"
+#include "SubcommandInfo.h"
 
 int main(int argc, char **argv) {
     yabs::Args args(argc, argv);
@@ -17,9 +18,14 @@ int main(int argc, char **argv) {
         return 1;
     }
 
-    for(yabs::Subcommand command : yabs::SUBCOMMANDS) {
-        if(subcommand == command.name) {
-            if(command.func(args))
+    for(yabs::SubcommandInfo info : yabs::SUBCOMMANDS) {
+        if(subcommand == info.name) {
+            auto command = info.constructor();
+
+            if(!command->init(args))
+                return 1;
+
+            if(command->execute())
                 return 0;
 
             std::cerr << "Something went wrong during subcommand `" << subcommand << "`\n";

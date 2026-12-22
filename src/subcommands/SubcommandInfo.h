@@ -1,0 +1,56 @@
+#pragma once
+
+#include <array>
+#include <memory>
+#include <string_view>
+
+#include "Subcommand.h"
+#include "Build.h"
+#include "Init.h"
+#include "New.h"
+#include "Run.h"
+
+namespace yabs {
+
+    using SubcommandFactory = std::unique_ptr<Subcommand>(*)();
+
+    template <typename T>
+    std::unique_ptr<Subcommand> construct_subcommand() {
+        return std::make_unique<T>();
+    }
+
+    struct SubcommandInfo {
+        std::string_view name;
+        std::string_view description;
+        SubcommandFactory constructor;
+    };
+
+    inline constexpr std::array SUBCOMMANDS {
+        yabs::SubcommandInfo{
+            "init",
+            "initialize a directory for a project that uses yabs as the build system",
+            construct_subcommand<Init>,
+        },
+
+        yabs::SubcommandInfo {
+            "new",
+            "create and initialize a new directory for a project that uses yabs as the build system",
+            construct_subcommand<New>,
+        },
+
+        yabs::SubcommandInfo {
+            "build", 
+            "build the project on this directory with yabs",
+            construct_subcommand<Build>,
+        },
+
+        yabs::SubcommandInfo {
+            "run",
+            "build the project on this directory with yabs and then execute the output binary file",
+            construct_subcommand<Run>,
+        },
+    };
+
+    void print_subcommands();
+
+} // namespace yabs

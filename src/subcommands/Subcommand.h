@@ -1,0 +1,20 @@
+#pragma once
+
+#include "ArgParser.h"
+#include "Args.h"
+
+namespace yabs {
+
+class Subcommand {
+protected:
+    ArgParser parser;
+
+public:
+    Subcommand(std::string name);
+    virtual ~Subcommand() = default;
+
+    virtual bool init(Args& args);
+    virtual bool execute();
+};
+
+} // namespace yabs
