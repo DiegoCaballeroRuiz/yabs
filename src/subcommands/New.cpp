@@ -9,10 +9,13 @@ New::New()
 {}
 
 bool New::init(Args& args) {
-    return New::init(args);
+    return Init::init(args);
 }
 
 bool New::execute() {
     std::cerr << "TODO: subcommand new not implemented\n";
     return false;
+
+    // Create directory with name `dir_name`
+    // return Init::execute
 }

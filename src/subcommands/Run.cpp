@@ -15,4 +15,10 @@ bool Run::init(Args& args) {
 bool Run::execute() {
     std::cerr << "TODO: subcommand run not implemented\n";
     return false;
+
+    // if(!Build::execute()) {
+    //     return false;
+    // }
+    //
+    // Run the binary output
 }
