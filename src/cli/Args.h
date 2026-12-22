@@ -13,15 +13,15 @@ class Args {
 public:
     Args(int argc, char **argv);
 
-    bool empty();
+    bool empty() const;
     void clear();
-    std::optional<std::string> next();
-    std::optional<std::string> peek();
+    void restore();
 
-    // HACK: This only kinda sorta works because of how the current implementation of 
-    // Args skips the program name, it should probably stop doing that altogether
+    std::optional<std::string> next();
+    std::optional<std::string> peek() const;
+
     inline static Args& null() {
-        static Args null = Args(1, nullptr);
+        static Args null = Args(0, nullptr);
         return null;
     }
 };

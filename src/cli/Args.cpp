@@ -4,18 +4,22 @@
 using namespace yabs;
 
 Args::Args(int argc, char **argv) 
-    : argc(argc-1), argv(argv+1), index(0)
+    : argc(argc), argv(argv), index(0)
 {}
 
-
-bool 
-Args::empty() {
+bool
+Args::empty() const {
     return index >= argc;
 }
 
 void 
 Args::clear() {
     index = argc;
+}
+
+void 
+Args::restore() {
+    index = 0;
 }
 
 std::optional<std::string>
@@ -25,7 +29,7 @@ Args::next() {
 }
 
 std::optional<std::string>
-Args::peek() {
+Args::peek() const {
     if(index+1 >= argc) return std::nullopt;
     return std::string(argv[index+1]);
 }

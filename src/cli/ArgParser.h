@@ -4,6 +4,7 @@
 #include <unordered_map>
 #include <variant>
 #include <vector>
+#include <sstream>
 
 #include "Args.h"
 
@@ -27,12 +28,16 @@ class ArgParser {
     std::vector<PositionalSlot> positional;
     FlagMap flags;
 
+    std::stringstream error_log;
+
     bool parse_positional(Args& args);
     bool parse_flags(Args& args);
 public:
     ArgParser(const std::string& program_name);
 
     void print_usage() const;
+    void print_errors();
+
     bool parse(Args& args);
 
     void register_positional(const std::string& name, std::string* value, const std::string& description);

@@ -1,4 +1,5 @@
 #include "ArgParser.h"
+#include "Utils.h"
 
 #include <cassert>
 #include <iostream>
@@ -37,6 +38,12 @@ ArgParser::print_usage() const {
     std::cout << "\n";
 }
 
+void 
+ArgParser::print_errors() {
+    std::cerr << error_log.str();
+    error_log.clear();
+}
+
 bool 
 ArgParser::parse_positional(Args& args) {
     if(positional.empty()) 
@@ -45,7 +52,7 @@ ArgParser::parse_positional(Args& args) {
     for(auto& required : positional) {
         auto arg = args.next();
         if(!arg.has_value()) {
-            std::cerr << "ERROR: failed to provide a value for required argument `" << required.name << "`\n";
+            error_log << "ERROR: failed to provide a value for required argument `" << required.name << "`\n";
             return false;
         }
 
@@ -62,7 +69,7 @@ ArgParser::parse_flags(Args& args) {
 
     while(auto flag_name = args.next()) {
         if(!flags.count(*flag_name)) {
-            std::cerr << "ERROR: Unkown flag `" << *flag_name << "`\n";
+            error_log << "ERROR: Unkown flag `" << *flag_name << "`\n";
             return false;
         }
 
@@ -78,7 +85,7 @@ ArgParser::parse_flags(Args& args) {
             if(auto provided = args.next()) {
                 **value = std::stoi(*provided);
             } else {
-                std::cerr << "ERROR: Failed to provide a value for integer flag `" << *flag_name << "`";
+                error_log << "ERROR: Failed to provide a value for integer flag `" << *flag_name << "`";
                 return false;
             }
         }
@@ -88,7 +95,7 @@ ArgParser::parse_flags(Args& args) {
             if(auto provided = args.next()) {
                 **value = *provided;
             } else {
-                std::cerr << "ERROR: Failed to provide a value for integer flag `" << *flag_name << "`";
+                error_log << "ERROR: Failed to provide a value for integer flag `" << *flag_name << "`";
                 return false;
             }
         }
