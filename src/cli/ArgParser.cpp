@@ -24,7 +24,7 @@ ArgParser::print_usage() const {
 
         std::cout << "Required arguments:\n";
         for(auto arg : positional) 
-            std::cout << "    " << arg.name << ": " << arg.description << "\n";
+            print_param(arg.name, arg.description);
     }
 
     if(!flags.empty()) {
@@ -32,7 +32,7 @@ ArgParser::print_usage() const {
 
         std::cout << "Optional arguments: \n";
         for(auto flag : flags)
-            std::cout << "    " << flag.first << ": " << flag.second.description << "\n";
+            print_param(flag.first, flag.second.description);
     }
 
     std::cout << "\n";
@@ -52,7 +52,7 @@ ArgParser::parse_positional(Args& args) {
     for(auto& required : positional) {
         auto arg = args.next();
         if(!arg.has_value()) {
-            error_log << "ERROR: failed to provide a value for required argument `" << required.name << "`\n";
+            stream_error(error_log, "failed to provide a value for required argument `", required.name, "`");
             return false;
         }
 
@@ -69,7 +69,7 @@ ArgParser::parse_flags(Args& args) {
 
     while(auto flag_name = args.next()) {
         if(!flags.count(*flag_name)) {
-            error_log << "ERROR: Unkown flag `" << *flag_name << "`\n";
+            stream_error(error_log, "Unkown flag `", *flag_name, "`");
             return false;
         }
 
@@ -85,7 +85,7 @@ ArgParser::parse_flags(Args& args) {
             if(auto provided = args.next()) {
                 **value = std::stoi(*provided);
             } else {
-                error_log << "ERROR: Failed to provide a value for integer flag `" << *flag_name << "`";
+                stream_error(error_log, "Failed to provide a value for integer flag `", *flag_name, "`");
                 return false;
             }
         }
@@ -95,7 +95,7 @@ ArgParser::parse_flags(Args& args) {
             if(auto provided = args.next()) {
                 **value = *provided;
             } else {
-                error_log << "ERROR: Failed to provide a value for integer flag `" << *flag_name << "`";
+                stream_error(error_log, "Failed to provide a value for integer flag `", *flag_name, "`");
                 return false;
             }
         }
