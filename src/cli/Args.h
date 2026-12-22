@@ -18,6 +18,8 @@ public:
     std::optional<std::string> next();
     std::optional<std::string> peek();
 
+    // HACK: This only kinda sorta works because of how the current implementation of 
+    // Args skips the program name, it should probably stop doing that altogether
     inline static Args& null() {
         static Args null = Args(1, nullptr);
         return null;
