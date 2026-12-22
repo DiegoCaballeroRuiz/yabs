@@ -20,10 +20,6 @@ public:
 
     virtual bool init(Args& args) override;
     virtual bool execute() override;
-
-    inline static Subcommand construct() {
-        return Init();
-    }
 };
 
 } // namespace yabs

@@ -1,7 +1,6 @@
 #pragma once
 
 #include "Init.h"
-#include "Subcommand.h"
 
 namespace yabs {
 
@@ -12,10 +11,6 @@ public:
 
     bool init(Args& args) override;
     bool execute() override;
-
-    inline static Subcommand construct() {
-        return New();
-    }
 };
 
 } // namespace yabs
