@@ -20,7 +20,7 @@ void stream_error(std::ostream& stream, Ts&&... args) {
 }
 
 inline void print_param(const std::string_view name, std::string_view description) {
-    constexpr std::size_t columnWidth = 20;
+    constexpr std::size_t columnWidth = 15;
 
     const std::size_t used = name.size() + 1;
     const std::size_t padding = used < columnWidth ? columnWidth - used : 1;
