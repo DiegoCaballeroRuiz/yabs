@@ -15,7 +15,9 @@ public:
 
     virtual bool init(Args& args);
     virtual bool execute();
+
     void print_usage() const;
+    void print_errors();
 };
 
 } // namespace yabs

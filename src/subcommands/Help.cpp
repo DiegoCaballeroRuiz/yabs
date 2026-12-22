@@ -20,11 +20,12 @@ bool Help::execute() {
         if(subcommand == info.name) {
             auto command = info.constructor();
             command->init(Args::null());
-
             command->print_usage();
+
             return true;
         }
     }
+
     std::cerr << "Unkown command `" << subcommand << "`\n";
     print_subcommands();
     return true;

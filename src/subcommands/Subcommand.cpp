@@ -9,12 +9,7 @@ Subcommand::Subcommand(std::string name)
 {}
 
 bool Subcommand::init(Args& args) {
-    if(!parser.parse(args)) {
-        parser.print_usage();
-        return false;
-    }
-
-    return true;
+    return parser.parse(args);
 }
 
 bool Subcommand::execute() {
@@ -24,4 +19,8 @@ bool Subcommand::execute() {
 
 void Subcommand::print_usage() const {
     parser.print_usage();
+}
+
+void Subcommand::print_errors() {
+    parser.print_errors();
 }

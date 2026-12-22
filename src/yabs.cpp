@@ -7,6 +7,8 @@
 
 int main(int argc, char **argv) {
     yabs::Args args(argc, argv);
+    args.next(); // Discard program name
+
     yabs::ArgParser parser("yabs");
 
     std::string subcommand;
@@ -22,8 +24,12 @@ int main(int argc, char **argv) {
         if(subcommand == info.name) {
             auto command = info.constructor();
 
-            if(!command->init(args))
+            if(!command->init(args)) {
+                std::cerr << "Failed to parse subcommand `" + subcommand + "`:\n";
+                command->print_errors();
+                command->print_usage();
                 return 1;
+            }
 
             if(command->execute())
                 return 0;
