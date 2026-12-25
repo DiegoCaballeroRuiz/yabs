@@ -25,17 +25,15 @@ int main(int argc, char **argv) {
             auto command = info.constructor();
 
             if(!command->init(args)) {
-                std::cerr << "Failed to parse subcommand `" + subcommand + "`:\n";
+                std::cerr << "Failed to parse arguments for subcommand `" + subcommand + "`:\n";
                 command->print_errors();
                 command->print_usage();
                 return 1;
             }
 
-            if(command->execute())
-                return 0;
-
-            std::cerr << "Something went wrong during subcommand `" << subcommand << "`\n";
-            return 1;
+            return command->execute() 
+                ? 0 
+                : 1;
         }
     }
 
