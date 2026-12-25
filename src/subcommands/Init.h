@@ -13,9 +13,11 @@ protected:
     bool help;
     bool no_example;
     bool no_repo;
+    std::string branch_name;
+    std::string cxx_std;
 
 public:
-    Init(std::string name = "yabs init");
+    Init(const std::string& name = "yabs init");
     virtual ~Init() = default;
 
     virtual bool init(Args& args) override;
