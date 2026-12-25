@@ -4,6 +4,15 @@
 
 using namespace yabs;
 
+std::string yabs::os_path(std::initializer_list<std::string_view> path) {
+    std::filesystem::path final_path;
+
+    for(auto s : path)
+        final_path /= s;
+
+    return final_path;
+}
+
 bool yabs::run_cmd(const std::string& command, const std::filesystem::path& working_dir) {
     std::filesystem::path path_before = std::filesystem::current_path();
     std::filesystem::current_path(working_dir);

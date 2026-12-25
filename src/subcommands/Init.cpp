@@ -1,9 +1,11 @@
 #include "Init.h"
 
 #include <filesystem>
+#include <fstream>
 
 #include "Utils.h"
 #include "Filesystem.h"
+#include "embedded/embedded.h"
 
 using namespace yabs;
 
@@ -47,9 +49,20 @@ bool Init::execute() {
     }
 
     if (!no_example) {
-        // TODO: Add example that depends on cxx_std
-        print_error("Creating example is not yet implemented");
-        return false;
+        // TODO: Add example that actually depends on cxx_std
+
+        if (!std::filesystem::create_directory(os_path({dir_name, "src"}))) {
+            print_error("Failed to create the `src` directory");
+            return false;
+        };
+
+        std::ofstream src(os_path({dir_name, "src", "main.c"}));
+        src << embed::embed_main_c;
+        src.close();
+
+        std::ofstream build(os_path({dir_name, "build.lua"}));
+        build << embed::embed_build_lua;
+        build.close();
     }
 
     return true;
