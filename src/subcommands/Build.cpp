@@ -7,7 +7,7 @@
 using namespace yabs;
 
 
-Build::Build(std::string name) 
+Build::Build(const std::string& name) 
     : Subcommand(name), help(false), release(false), jobs(1)
 {}
 

@@ -4,7 +4,7 @@
 
 using namespace yabs;
 
-Subcommand::Subcommand(std::string name) 
+Subcommand::Subcommand(const std::string& name) 
     : parser(name)
 {}
 

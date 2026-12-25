@@ -10,7 +10,7 @@ protected:
     ArgParser parser;
 
 public:
-    Subcommand(std::string name);
+    Subcommand(const std::string& name);
     virtual ~Subcommand() = default;
 
     virtual bool init(Args& args);

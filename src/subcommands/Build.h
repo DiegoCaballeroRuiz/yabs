@@ -12,7 +12,7 @@ protected:
     int jobs;
 
 public:
-    Build(std::string name = "yabs build");
+    Build(const std::string& name = "yabs build");
     virtual ~Build() = default;
 
     virtual bool init(Args& args) override;
