@@ -9,6 +9,7 @@ protected:
     // Optional arguments
     bool help;
     bool release;
+    bool no_lsp;
     int jobs;
 
 public:
