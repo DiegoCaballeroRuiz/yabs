@@ -31,8 +31,8 @@ ArgParser::print_usage() const {
         std::cout << "\n\n";
 
         std::cout << "Optional arguments: \n";
-        for(auto flag : flags)
-            print_param(flag.first, flag.second.description);
+        for(auto [flag_name, flag_slot] : flags)
+            print_param(flag_name, flag_slot.description);
     }
 
     std::cout << "\n";
