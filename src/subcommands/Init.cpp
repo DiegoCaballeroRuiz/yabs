@@ -10,7 +10,7 @@
 using namespace yabs;
 
 Init::Init(const std::string& name) 
-    : Subcommand(name), help(false), no_example(false), no_repo(false), branch_name("main"), cxx_std("C11")
+    : Subcommand(name), help(false), no_example(false), no_repo(false), cpp(false), branch_name("main")
 {}
 
 bool Init::init(Args& args) {
@@ -20,7 +20,7 @@ bool Init::init(Args& args) {
     parser.register_flag("--no-repo",    &no_repo,     "do not initialize a git repository");
     parser.register_flag("--branch",     &branch_name, "name of the default git branch (defaults to \"main\")");
     parser.register_flag("--no-example", &no_example,  "do not create an example `build.lua` and `src` directory");
-    parser.register_flag("--std",        &cxx_std,     "C/C++ standard of the project to initialize");
+    parser.register_flag("--cpp",        &cpp,         "Initialize the project for C++ instead of C");
 
     return Subcommand::init(args);
 }
@@ -56,13 +56,23 @@ bool Init::execute() {
             return false;
         };
 
-        std::ofstream src(os_path({dir_name, "src", "main.c"}));
-        src << embed::embed_main_c;
-        src.close();
+        if(cpp) {
+            std::ofstream src(os_path({dir_name, "src", "main.cpp"}));
+            src << embed::main_cpp;
+            src.close();
 
-        std::ofstream build(os_path({dir_name, "build.lua"}));
-        build << embed::embed_build_lua;
-        build.close();
+            std::ofstream build(os_path({dir_name, "build.lua"}));
+            build << embed::build_cpp;
+            build.close();
+        } else {
+            std::ofstream src(os_path({dir_name, "src", "main.c"}));
+            src << embed::main_c;
+            src.close();
+
+            std::ofstream build(os_path({dir_name, "build.lua"}));
+            build << embed::build_c;
+            build.close();
+        }
     }
 
     return true;

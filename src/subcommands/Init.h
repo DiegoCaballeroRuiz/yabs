@@ -13,8 +13,8 @@ protected:
     bool help;
     bool no_example;
     bool no_repo;
+    bool cpp;
     std::string branch_name;
-    std::string cxx_std;
 
 public:
     Init(const std::string& name = "yabs init");
