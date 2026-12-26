@@ -8,18 +8,26 @@ using namespace yabs;
 Install::Install() 
     : Build("yabs install"), prefix("~/.yabs/bin/")
 {
-    // Always in release mode
-    parser.unregister_flag("--release");
-    release = true;
 }
 
 bool Install::init(Args& args) {
     parser.register_flag("--prefix", &prefix, "set the install prefix for the binary");
 
-    return Build::init(args);
+    bool ok = Build::init(args);
+
+    // Always build in release mode
+    parser.unregister_flag("--release");
+    release = true;
+
+    return ok;
 }
 
 bool Install::execute() {
+    if(help) {
+        print_usage();
+        return true;
+    }
+
     print_error("TODO: subcommand install not implemented");
     return false;
 
