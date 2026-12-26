@@ -46,6 +46,8 @@ public:
     void register_flag(const std::string& name, T* value, const std::string& description) {
         flags[name] = FlagSlot{description, value};
     }
+
+    void unregister_flag(const std::string& name);
 };
 
 } // namespace yabs

@@ -110,6 +110,11 @@ ArgParser::parse(Args& args) {
     return parse_flags(args);
 }
 
+void
+ArgParser::unregister_flag(const std::string& name) {
+    flags.erase(name);
+}
+
 void 
 ArgParser::register_positional(const std::string& name, std::string* value, const std::string& description) {
     positional.push_back(PositionalSlot{name, value, description});

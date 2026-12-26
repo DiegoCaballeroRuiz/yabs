@@ -10,6 +10,7 @@
 #include "New.h"
 #include "Run.h"
 #include "Help.h"
+#include "Install.h"
 
 namespace yabs {
 
@@ -27,35 +28,41 @@ namespace yabs {
     };
 
     inline constexpr std::array SUBCOMMANDS {
-        yabs::SubcommandInfo{
+        SubcommandInfo{
             "help",
             "display the help message of a given subcommand",
             construct_subcommand<Help>,
         },
 
-        yabs::SubcommandInfo{
+        SubcommandInfo{
             "init",
             "initialize a directory for a project that uses yabs as the build system",
             construct_subcommand<Init>,
         },
 
-        yabs::SubcommandInfo {
+        SubcommandInfo {
             "new",
             "create and initialize a new directory for a project that uses yabs as the build system",
             construct_subcommand<New>,
         },
 
-        yabs::SubcommandInfo {
+        SubcommandInfo {
             "build", 
             "build the project on this directory with yabs",
             construct_subcommand<Build>,
         },
 
-        yabs::SubcommandInfo {
+        SubcommandInfo {
             "run",
             "build the project on this directory with yabs and then execute the output binary file",
             construct_subcommand<Run>,
         },
+
+        SubcommandInfo {
+            "install",
+            "install the binary output of the build in release mode",
+            construct_subcommand<Install>,
+        }
     };
 
     void print_subcommands();
