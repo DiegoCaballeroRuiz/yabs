@@ -1,13 +1,14 @@
 #include "Build.h"
 
 #include "ArgParser.h"
+#include "BuildConfig.h"
 #include "Utils.h"
 
 using namespace yabs;
 
-
-Build::Build(const std::string& name) 
-    : Subcommand(name), help(false), release(false), no_lsp(false), jobs(1)
+Build::Build(const std::string &name)
+    : Subcommand(name), help(false), release(false), no_lsp(false), jobs(1),
+      config()
 {}
 
 bool Build::init(Args& args) {
