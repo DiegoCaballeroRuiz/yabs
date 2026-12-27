@@ -1,36 +1,87 @@
 #include "Build.h"
 
 #include <filesystem>
+#include <iostream>
 #include <lua.hpp>
 
 #include "ArgParser.h"
 #include "BuildConfig.h"
 #include "LuaHandle.h"
 #include "Utils.h"
+#include "Filesystem.h"
+#include "BuildAPI.h"
 
 using namespace yabs;
 
 Build::Build(const std::string &name)
-    : Subcommand(name), help(false), release(false), no_lsp(false), jobs(1),
-      build_file("build.lua"), config()
+    : Subcommand(name), help(false), release(false), no_lsp(false), display(false),
+    jobs(1), build_file("build.lua"), config(), task_configs()
 {}
 
 bool Build::init(Args& args) {
     parser.register_flag("--help",    &help,       "print this message");
     parser.register_flag("--release", &release,    "compile in release mode (optimizations and stripped debug info)");
-    parser.register_flag("-j",        &jobs,       "Number of parallel jobs to compile with");
     parser.register_flag("--no-lsp",  &no_lsp,     "Don't generate a `compile_commands.json` file");
+    parser.register_flag("--display", &display,    "display information about the build before building");
+    parser.register_flag("-j",        &jobs,       "Number of parallel jobs to compile with");
     parser.register_flag("--file",    &build_file, "the name of the build script file (build.lua by default)");
 
     return Subcommand::init(args);
 }
 
-bool create_yabs_table(lua_State* L) {
-    print_todo("create_yabs_table not implemented");
-    return false;
+void display_config(const BuildConfig& config) {
+    std::cout << "Build configuration:\n";
+    std::cout << "--------------------\n";
+
+    // Version
+    std::string version;
+    switch(config.language_version) {
+        case BuildConfig::LanguageVersion::NotSpecified: version = "NotSpecified"; break;
+        case BuildConfig::LanguageVersion::ANSI_C:       version = "ANSI_C";       break;
+        case BuildConfig::LanguageVersion::C99:          version = "C99";          break;
+        case BuildConfig::LanguageVersion::C11:          version = "C11";          break;
+        case BuildConfig::LanguageVersion::C17:          version = "C17";          break;
+        case BuildConfig::LanguageVersion::C23:          version = "C23";          break;
+        case BuildConfig::LanguageVersion::CPP_11:       version = "CPP_11";       break;
+        case BuildConfig::LanguageVersion::CPP_14:       version = "CPP_14";       break;
+        case BuildConfig::LanguageVersion::CPP_17:       version = "CPP_17";       break;
+        case BuildConfig::LanguageVersion::CPP_20:       version = "CPP_20";       break;
+        case BuildConfig::LanguageVersion::CPP_23:       version = "CPP_23";       break;
+    }
+    std::cout << "language version: " << version << "\n\n";
+
+    // Src dirs
+    std::cout << "src dirs:";
+    for(auto dir : config.src_dirs) 
+        std::cout << "\n    " << dir.path;
+    std::cout << "\n\n";
+
+    // include dirs
+    std::cout << "include dirs:";
+    for(auto dir : config.include_dirs) 
+        std::cout << "\n    " << dir.path;
+    std::cout << "\n\n";
+
+    // lib dirs
+    std::cout << "lib dirs:";
+    for(auto dir : config.lib_dirs) 
+        std::cout << "\n    " << dir.path; std::cout << "\n\n";
+
+    // Output
+    std::string type;
+    switch(config.output_type) {
+        case BuildConfig::OutputType::Executable:     type = "Executable";     break;
+        case BuildConfig::OutputType::StaticLibrary:  type = "StaticLibrary";  break;
+        case BuildConfig::OutputType::DynamicLibrary: type = "DynamicLibrary"; break;
+    }
+
+    std::cout << "Output type: " << type << "\n\n";
+    std::cout << "Output name: " << config.output_name << "\n\n";
+    std::cout << "Output dir: "  << config.output_dir  << "\n\n";
 }
 
-bool Build::execute() {
+
+bool Build::read_config() {
     if(!std::filesystem::exists(build_file)) {
         print_error("build file with name `", build_file, "` not found");
         return false;
@@ -39,18 +90,73 @@ bool Build::execute() {
     LuaHandle lua;
     lua_State* L = lua.state();
 
-    if(!create_yabs_table(L)) {
-        print_error("Failed to build the yabs lua API");
-        return false;
-    };
+    lapi::create_yabs_table(&config, release, L);
 
     if(luaL_dofile(L, build_file.c_str()) != LUA_OK) {
-        print_error("Failed to run build script: ");
-        luaL_error(L, "%s\n", lua_tostring(L, -1));
+        print_error("Failed to run build script: ", lua_tostring(L, -1));
+        lua_pop(L, 1);
         return false;
     }
 
-    print_todo("subcommand build not implemented");
+    set_defaults();
+    return true;
+}
+
+void Build::set_defaults() {
+    // No src directories specified
+    if(config.src_dirs.empty()) {
+        config.src_dirs.push_back(
+            BuildConfig::AppendDir {
+                "src",
+                BuildConfig::AppendDir::Opts {true}
+            }
+        );
+    }
+
+    // No include directories specified
+    if(config.include_dirs.empty()) {
+        config.include_dirs.push_back(
+            BuildConfig::AppendDir {
+                "src",
+                BuildConfig::AppendDir::Opts {true}
+            }
+        );
+    }
+
+    // No lib directories specified
+    if(config.lib_dirs.empty()) {
+        config.lib_dirs.push_back(
+            BuildConfig::AppendDir {
+                "lib",
+                BuildConfig::AppendDir::Opts {true}
+            }
+        );
+    }
+
+    // No output dir specified
+    if(config.output_dir.empty()) {
+        config.output_dir = os_path({"target", release ? "release" : "debug"});
+    }
+
+    // No output name specified
+    if(config.output_name.empty()) {
+        config.output_name = "default"; // TODO: change to something meaningfull once jobs are included in the mix
+    }
+
+}
+
+bool Build::build_program() {
+    print_todo("build_program not yet implemented");
     return false;
+}
+
+bool Build::execute() {
+    if(!read_config()) 
+        return false;
+
+    if(display)
+        display_config(config);
+
+    return build_program();
 }
 

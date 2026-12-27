@@ -33,22 +33,22 @@ struct BuildConfig {
         DynamicLibrary
     };
 
-    struct ContentDir {
-        struct ContentDirOptions {
+    struct AppendDir {
+        struct Opts {
             bool recursive = true;
         };
 
         std::string path;
-        ContentDirOptions options;
+        Opts options;
     };
 
     // Struct contents
 
     LanguageVersion language_version;
 
-    std::vector<ContentDir> src_dirs;
-    std::vector<ContentDir> include_dirs;
-    std::vector<ContentDir> lib_dirs;
+    std::vector<AppendDir> src_dirs;
+    std::vector<AppendDir> include_dirs;
+    std::vector<AppendDir> lib_dirs;
 
     OutputType output_type;
     std::string output_name;
