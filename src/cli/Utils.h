@@ -1,6 +1,7 @@
 #pragma once
 
 #include <iostream>
+#include <ostream>
 #include <utility>
 
 namespace yabs {
@@ -17,6 +18,13 @@ void stream_error(std::ostream& stream, Ts&&... args) {
     stream << "\033[31mERROR:\033[0m ";
     (stream << ... << std::forward<Ts>(args));
     stream << '\n';
+}
+
+template <class... Ts>
+void print_todo(Ts&&... args) {
+    std::cerr << "\033[31mTODO:\033[0m ";
+    (std::cerr << ... << std::forward<Ts>(args));
+    std::cerr << '\n';
 }
 
 inline void print_param(const std::string_view name, std::string_view description) {
