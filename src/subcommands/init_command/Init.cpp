@@ -11,21 +11,18 @@ using namespace yabs;
 
 Init::Init(const std::string &name)
     : Subcommand(name), help(false), no_example(false), no_repo(false),
-    cpp(false), branch_name("main") {}
+      no_lsp(false), cpp(false), branch_name("main")
+{}
 
     bool Init::init(Args &args) {
         parser.register_positional("DIR", &dir_name, "The directory to initialize");
 
-        parser.register_flag("--help", &help, "print this message");
-        parser.register_flag("--no-repo", &no_repo,
-                "do not initialize a git repository");
-        parser.register_flag("--branch", &branch_name,
-                "name of the default git branch (defaults to \"main\")");
-        parser.register_flag(
-                "--no-example", &no_example,
-                "do not create an example `build.lua` and `src` directory");
-        parser.register_flag("--cpp", &cpp,
-                "Initialize the project for C++ instead of C");
+        parser.register_flag("--help",        &help,        "print this message");
+        parser.register_flag("--no-repo",     &no_repo,     "do not initialize a git repository");
+        parser.register_flag("--branch",      &branch_name, "name of the default git branch (defaults to `main`)");
+        parser.register_flag( "--no-example", &no_example,  "do not create an example `build.lua` and `src` directory");
+        parser.register_flag( "--no-lsp",     &no_lsp,      "do not create a .clangd file");
+        parser.register_flag("--cpp",         &cpp,         "Initialize the project for C++ instead of C");
 
         return Subcommand::init(args);
     }
@@ -36,8 +33,7 @@ bool Init::execute() {
         return true;
     }
 
-    if (!std::filesystem::exists(dir_name) ||
-            !std::filesystem::is_directory(dir_name)) {
+    if (!std::filesystem::exists(dir_name) || !std::filesystem::is_directory(dir_name)) {
         print_error("File `", dir_name, "` does not exist or is not a directory");
         return false;
     }
@@ -58,36 +54,48 @@ bool Init::execute() {
         }
 
         // Addd .clangd to .gitignore
-        std::ofstream src(os_path({dir_name, ".gitignore"}));
-        src << ".clangd\n";
-        src.close();
+        if(!no_lsp) {
+            std::ofstream gitignore(os_path({dir_name, ".gitignore"}));
+            gitignore << ".clangd\n";
+            gitignore.close();
+        }
     }
 
     if (!no_example) {
-        // TODO: Add example that actually depends on cxx_std
-
+        // Create src/ directory
         if (!std::filesystem::create_directory(os_path({dir_name, "src"}))) {
             print_error("Failed to create the `src` directory");
             return false;
         };
 
         if (cpp) {
+            // Create source file
             std::ofstream src(os_path({dir_name, "src", "main.cpp"}));
             src << embed::main_cpp;
             src.close();
 
+            // Create build file
             std::ofstream build(os_path({dir_name, "build.lua"}));
             build << embed::build_cpp;
             build.close();
         } else {
+            // Create source file
             std::ofstream src(os_path({dir_name, "src", "main.c"}));
             src << embed::main_c;
             src.close();
 
+            // Create build file
             std::ofstream build(os_path({dir_name, "build.lua"}));
             build << embed::build_c;
             build.close();
         }
+    }
+
+    // Create .clangd lsp-info file
+    if(!no_lsp) {
+        std::ofstream clangd(os_path({dir_name, ".clangd"}));
+        clangd << embed::dot_clangd;
+        clangd.close();
     }
 
     return true;
