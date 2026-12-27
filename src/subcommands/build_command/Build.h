@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Subcommand.h"
+#include "BuildConfig.h"
 
 namespace yabs {
 
@@ -11,6 +12,9 @@ protected:
     bool release;
     bool no_lsp;
     int jobs;
+
+    // Configuration
+    BuildConfig config;
 
 public:
     Build(const std::string& name = "yabs build");
