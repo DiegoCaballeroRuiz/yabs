@@ -28,7 +28,8 @@ lua_task:add_src_dir(lua_src, { recursive = false })
 lua_task:add_include_dir(lua_src, { recursive = false })
 
 -- Make the program build output `lib/lua.a` on linux/macOS and `lib/lua.lib` on Windows
-lua_task:set_output_name(lua_task:task_name())
+-- This would already happen because the task is called "lua" and the default value of this field is the task name
+lua_task:set_output_name(lua_task.name)
 lua_task:set_output_type("staticlib")
 lua_task:set_output_dir("lib")
 

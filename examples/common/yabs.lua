@@ -19,12 +19,9 @@
 ------------
 
 ---@class task
+---@field name string
 local task = {}
 task.__index = task
-
---- Get the name of the task
---- @return string
-function task:task_name() end
 
 --- Set the language version for the compiler
 ---@param version Version

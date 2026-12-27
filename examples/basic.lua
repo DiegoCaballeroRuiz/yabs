@@ -20,7 +20,7 @@ yabs:add_include_dir(yabs.dir("vendor", "lua"), {recursive = false})
 yabs:set_output_type("executable")
 
 --- Set the name of the output binary file (extension is automatically provided by yabs)
---- If nothing is provided, it sets the name of the directory where the build script sits as the output name
+--- If nothing is provided, it sets "default" (more on why in ´tasks.lua´)
 yabs:set_output_name("basic")
 
 -- Create a directory for the output binary file (in this case at target/debug or target/release)
