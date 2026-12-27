@@ -1,6 +1,6 @@
 #include "Run.h"
 
-#include <iostream>
+#include "Utils.h"
 
 using namespace yabs;
 
@@ -13,9 +13,10 @@ bool Run::init(Args& args) {
 }
 
 bool Run::execute() {
-    std::cerr << "TODO: subcommand run not implemented\n";
+    print_todo("subcommand run not implemented\n");
     return false;
 
+    // TODO:
     // if(!Build::execute()) {
     //     return false;
     // }

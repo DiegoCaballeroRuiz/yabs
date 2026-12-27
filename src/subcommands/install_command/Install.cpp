@@ -28,7 +28,7 @@ bool Install::execute() {
         return true;
     }
 
-    print_error("TODO: subcommand install not implemented");
+    print_todo("subcommand install not implemented");
     return false;
 
     // Build the app in release mode
