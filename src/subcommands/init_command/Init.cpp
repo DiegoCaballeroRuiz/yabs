@@ -14,19 +14,19 @@ Init::Init(const std::string &name)
       commit(false), no_lsp(false), cpp(false), branch_name("main")
 {}
 
-    bool Init::init(Args &args) {
-        parser.register_positional("DIR", &dir_name, "The directory to initialize");
+bool Init::init(Args &args) {
+    parser.register_positional("DIR", &dir_name, "The directory to initialize");
 
-        parser.register_flag("--help",        &help,        "print this message");
-        parser.register_flag("--no-repo",     &no_repo,     "do not initialize a git repository");
-        parser.register_flag("--commit",      &commit,      "make an initial commit for git");
-        parser.register_flag("--branch",      &branch_name, "name of the default git branch (defaults to `main`)");
-        parser.register_flag( "--no-example", &no_example,  "do not create an example `build.lua` and `src` directory");
-        parser.register_flag( "--no-lsp",     &no_lsp,      "do not create a .clangd file");
-        parser.register_flag("--cpp",         &cpp,         "initialize the project for C++ instead of C");
+    parser.register_flag("--help",        &help,        "print this message");
+    parser.register_flag("--no-repo",     &no_repo,     "do not initialize a git repository");
+    parser.register_flag("--commit",      &commit,      "make an initial commit for git");
+    parser.register_flag("--branch",      &branch_name, "name of the default git branch (defaults to `main`)");
+    parser.register_flag( "--no-example", &no_example,  "do not create an example `build.lua` and `src` directory");
+    parser.register_flag( "--no-lsp",     &no_lsp,      "do not create a .clangd file");
+    parser.register_flag("--cpp",         &cpp,         "initialize the project for C++ instead of C");
 
-        return Subcommand::init(args);
-    }
+    return Subcommand::init(args);
+}
 
 bool Init::execute() {
     if (help || dir_name == "--help") {
