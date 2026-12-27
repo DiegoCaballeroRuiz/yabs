@@ -1,8 +1,7 @@
 #include "Build.h"
 
-#include <iostream>
-
 #include "ArgParser.h"
+#include "Utils.h"
 
 using namespace yabs;
 
@@ -15,12 +14,12 @@ bool Build::init(Args& args) {
     parser.register_flag("--help",    &help,    "print this message");
     parser.register_flag("--release", &release, "compile in release mode (optimizations and stripped debug info)");
     parser.register_flag("-j",        &jobs,    "Number of parallel jobs to compile with");
-    parser.register_flag("--no-lsp",  &no_lsp,  "Don't generate `.clangd` or `compile_commands.json` files");
+    parser.register_flag("--no-lsp",  &no_lsp,  "Don't generate a `compile_commands.json` file");
 
     return Subcommand::init(args);
 }
 
 bool Build::execute() {
-    std::cerr << "TODO: subcommand build not implemented\n";
+    print_error("Subcommand build not yet implemented");
     return false;
 }
