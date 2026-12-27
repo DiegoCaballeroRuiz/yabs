@@ -3,49 +3,64 @@
 #include <filesystem>
 #include <fstream>
 
-#include "Utils.h"
 #include "Filesystem.h"
+#include "Utils.h"
 #include "embedded/embedded.h"
 
 using namespace yabs;
 
-Init::Init(const std::string& name) 
-    : Subcommand(name), help(false), no_example(false), no_repo(false), cpp(false), branch_name("main")
-{}
+Init::Init(const std::string &name)
+    : Subcommand(name), help(false), no_example(false), no_repo(false),
+    cpp(false), branch_name("main") {}
 
-bool Init::init(Args& args) {
-    parser.register_positional("DIR", &dir_name, "The directory to initialize");
+    bool Init::init(Args &args) {
+        parser.register_positional("DIR", &dir_name, "The directory to initialize");
 
-    parser.register_flag("--help",       &help,        "print this message");
-    parser.register_flag("--no-repo",    &no_repo,     "do not initialize a git repository");
-    parser.register_flag("--branch",     &branch_name, "name of the default git branch (defaults to \"main\")");
-    parser.register_flag("--no-example", &no_example,  "do not create an example `build.lua` and `src` directory");
-    parser.register_flag("--cpp",        &cpp,         "Initialize the project for C++ instead of C");
+        parser.register_flag("--help", &help, "print this message");
+        parser.register_flag("--no-repo", &no_repo,
+                "do not initialize a git repository");
+        parser.register_flag("--branch", &branch_name,
+                "name of the default git branch (defaults to \"main\")");
+        parser.register_flag(
+                "--no-example", &no_example,
+                "do not create an example `build.lua` and `src` directory");
+        parser.register_flag("--cpp", &cpp,
+                "Initialize the project for C++ instead of C");
 
-    return Subcommand::init(args);
-}
+        return Subcommand::init(args);
+    }
 
 bool Init::execute() {
-    if(help || dir_name == "--help") {
+    if (help || dir_name == "--help") {
         print_usage();
         return true;
     }
 
-    if(!std::filesystem::exists(dir_name) || !std::filesystem::is_directory(dir_name)) {
+    if (!std::filesystem::exists(dir_name) ||
+            !std::filesystem::is_directory(dir_name)) {
         print_error("File `", dir_name, "` does not exist or is not a directory");
         return false;
     }
 
-    if(!no_repo) {
-        if(!run_cmd("git init", dir_name)) {
-            print_error("Failed to initialize git repo in directory `", dir_name, "`");
+    if (!no_repo) {
+        // Initialize git repo
+        if (!run_cmd("git init", dir_name)) {
+            print_error("Failed to initialize git repo in directory `", dir_name,
+                    "`");
             return false;
         }
 
-        if(!run_cmd("git branch -M " + branch_name, dir_name)) {
-            print_error("Failed to rename branch to `", branch_name, "` in the git repo located at `", dir_name, "`");
+        // Set branch to main or specified
+        if (!run_cmd("git branch -M " + branch_name, dir_name)) {
+            print_error("Failed to rename branch to `", branch_name,
+                    "` in the git repo located at `", dir_name, "`");
             return false;
         }
+
+        // Addd .clangd to .gitignore
+        std::ofstream src(os_path({dir_name, ".gitignore"}));
+        src << ".clangd\n";
+        src.close();
     }
 
     if (!no_example) {
@@ -56,7 +71,7 @@ bool Init::execute() {
             return false;
         };
 
-        if(cpp) {
+        if (cpp) {
             std::ofstream src(os_path({dir_name, "src", "main.cpp"}));
             src << embed::main_cpp;
             src.close();
