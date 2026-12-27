@@ -1,10 +1,8 @@
 #include "LuaHandle.h"
-#include "lauxlib.h"
-#include "lua.h"
-#include "lualib.h"
+
+#include <lua.hpp>
 
 using namespace yabs;
-
 
 LuaHandle::LuaHandle() 
     : L(luaL_newstate())
@@ -14,4 +12,8 @@ LuaHandle::LuaHandle()
 
 LuaHandle::~LuaHandle() {
     lua_close(L);
+}
+
+lua_State* LuaHandle::state() const {
+    return L;
 }
