@@ -12,10 +12,10 @@ protected:
     bool release;
     bool no_lsp;
     int jobs;
+    std::string build_file;
 
     // Configuration
     BuildConfig config;
-
 public:
     Build(const std::string& name = "yabs build");
     virtual ~Build() = default;
