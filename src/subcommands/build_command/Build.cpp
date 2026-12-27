@@ -13,9 +13,11 @@
 
 using namespace yabs;
 
+const std::string DEFAULT_FILE = "build.lua";
+
 Build::Build(const std::string &name)
     : Subcommand(name), help(false), release(false), no_lsp(false), display(false),
-    jobs(1), build_file("build.lua"), config(), task_configs()
+    jobs(1), build_file(DEFAULT_FILE), config(), task_configs()
 {}
 
 bool Build::init(Args& args) {
@@ -83,8 +85,15 @@ void display_config(const BuildConfig& config) {
 
 bool Build::read_config() {
     if(!std::filesystem::exists(build_file)) {
-        print_error("build file with name `", build_file, "` not found");
-        return false;
+
+        if(build_file != build_file) {
+            print_error("build file with name `", build_file, "` not found");
+            return false;
+        } else {
+            std::cout << "no `build.lua` file found. Using default configuration...\n";
+            set_defaults();
+            return true;
+        }
     }
 
     LuaHandle lua;
