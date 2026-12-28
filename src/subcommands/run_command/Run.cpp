@@ -14,9 +14,6 @@ bool Run::init(Args& args) {
 }
 
 bool Run::execute() {
-    print_todo("subcommand run not implemented\n");
-    return false;
-
     if(!Build::execute()) {
         return false;
     }
