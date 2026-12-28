@@ -32,7 +32,8 @@ bool Build::init(Args& args) {
 }
 
 void display_config(const BuildConfig& config) {
-    std::cout << "Build configuration:\n";
+    std::cout << "--------------------\n";
+    std::cout << "BUILD CONFIGURATION:\n";
     std::cout << "--------------------\n";
 
     // Version
@@ -54,20 +55,27 @@ void display_config(const BuildConfig& config) {
 
     // Src dirs
     std::cout << "src dirs:";
-    for(auto dir : config.src_dirs) 
+    for(auto dir : config.src_dirs) {
         std::cout << "\n    " << dir.path;
+        if(dir.options.recursive) std::cout << " (recursive)";
+    }
     std::cout << "\n\n";
 
     // include dirs
     std::cout << "include dirs:";
-    for(auto dir : config.include_dirs) 
+    for(auto dir : config.include_dirs) {
         std::cout << "\n    " << dir.path;
+        if(dir.options.recursive) std::cout << " (recursive)";
+    }
     std::cout << "\n\n";
 
     // lib dirs
-    std::cout << "lib dirs:";
-    for(auto dir : config.lib_dirs) 
-        std::cout << "\n    " << dir.path; std::cout << "\n\n";
+    if(!config.lib_dirs.empty()) std::cout << "lib dirs:";
+    for(auto dir : config.lib_dirs) { 
+        std::cout << "\n    " << dir.path;
+        if(dir.options.recursive) std::cout << " (recursive)"; 
+    }
+    if(!config.lib_dirs.empty()) std::cout << "\n\n";
 
     // Output
     std::string type;
@@ -79,7 +87,8 @@ void display_config(const BuildConfig& config) {
 
     std::cout << "Output type: " << type << "\n\n";
     std::cout << "Output name: " << config.output_name << "\n\n";
-    std::cout << "Output dir: "  << config.output_dir  << "\n\n";
+    std::cout << "Output dir: "  << config.output_dir  << "\n";
+    std::cout << "--------------------\n\n";
 }
 
 
@@ -127,16 +136,6 @@ void Build::set_defaults() {
         config.include_dirs.push_back(
             BuildConfig::AppendDir {
                 "src",
-                BuildConfig::AppendDir::Opts {true}
-            }
-        );
-    }
-
-    // No lib directories specified
-    if(config.lib_dirs.empty()) {
-        config.lib_dirs.push_back(
-            BuildConfig::AppendDir {
-                "lib",
                 BuildConfig::AppendDir::Opts {true}
             }
         );
