@@ -1,6 +1,7 @@
 #include "Run.h"
 
 #include "Utils.h"
+#include "Filesystem.h"
 
 using namespace yabs;
 
@@ -16,10 +17,15 @@ bool Run::execute() {
     print_todo("subcommand run not implemented\n");
     return false;
 
-    // TODO:
-    // if(!Build::execute()) {
-    //     return false;
-    // }
-    //
-    // Run the binary output
+    if(!Build::execute()) {
+        return false;
+    }
+
+    std::string executable_path = os_path({config.output_dir, config.output_name});
+    if(!run_cmd(os_path({".", executable_path}))) {
+        print_error("Application failed in runtime");
+        return false;
+    };
+
+    return true;
 }
