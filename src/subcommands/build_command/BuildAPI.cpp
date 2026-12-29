@@ -1,5 +1,4 @@
 #include "BuildAPI.h"
-#include "lua.h"
 
 #include <filesystem>
 #include <string>
@@ -28,6 +27,8 @@ void lapi::create_yabs_table(BuildConfig* config, bool profile, lua_State* L) {
         {"set_output_type", lapi::set_output_type},
         {"set_output_name", lapi::set_output_name},
         {"set_output_dir",  lapi::set_output_dir},
+
+        {"set_preferred_compiler", lapi::set_preferred_compiler},
 
         {nullptr, nullptr},
     };
@@ -180,5 +181,15 @@ int lapi::set_output_dir(lua_State* L) {
     const char* dir_ptr = luaL_checklstring(L, 2, &dir_len);
 
     config->output_dir.assign(dir_ptr, dir_len);
+    return 0;
+}
+
+int lapi::set_preferred_compiler(lua_State* L) {
+    BuildConfig* config = static_cast<BuildConfig*>(lua_touserdata(L, lua_upvalueindex(1)));
+
+    std::size_t comp_len = 0;
+    const char* comp_ptr = luaL_checklstring(L, 2, &comp_len);
+
+    config->preferred_compiler.assign(comp_ptr, comp_len);
     return 0;
 }

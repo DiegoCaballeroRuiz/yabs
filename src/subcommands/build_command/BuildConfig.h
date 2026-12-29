@@ -53,6 +53,8 @@ struct BuildConfig {
     OutputType output_type;
     std::string output_name;
     std::string output_dir;
+
+    std::string preferred_compiler;
 };
 
 } // namespace yabs  

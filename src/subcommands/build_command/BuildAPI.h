@@ -27,6 +27,8 @@ int set_output_type(lua_State* L);
 int set_output_name(lua_State* L);
 int set_output_dir(lua_State* L);
 
+int set_preferred_compiler(lua_State* L);
+
 // TODO: int wait_for(lua_State* L);
 
 } // namespace lapi 

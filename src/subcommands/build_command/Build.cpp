@@ -1,7 +1,6 @@
 #include "Build.h"
 
 #include <filesystem>
-#include <iostream>
 #include <lua.hpp>
 
 #include "ArgParser.h"
@@ -39,23 +38,30 @@ void display_config(const BuildConfig& config) {
     // Version
     std::string version;
     switch(config.language_version) {
-        case BuildConfig::LanguageVersion::NotSpecified: version = "NotSpecified"; break;
-        case BuildConfig::LanguageVersion::ANSI_C:       version = "ANSI_C";       break;
-        case BuildConfig::LanguageVersion::C99:          version = "C99";          break;
-        case BuildConfig::LanguageVersion::C11:          version = "C11";          break;
-        case BuildConfig::LanguageVersion::C17:          version = "C17";          break;
-        case BuildConfig::LanguageVersion::C23:          version = "C23";          break;
-        case BuildConfig::LanguageVersion::CPP_11:       version = "CPP_11";       break;
-        case BuildConfig::LanguageVersion::CPP_14:       version = "CPP_14";       break;
-        case BuildConfig::LanguageVersion::CPP_17:       version = "CPP_17";       break;
-        case BuildConfig::LanguageVersion::CPP_20:       version = "CPP_20";       break;
-        case BuildConfig::LanguageVersion::CPP_23:       version = "CPP_23";       break;
+        case BuildConfig::LanguageVersion::NotSpecified: version = "not specified"; break;
+        case BuildConfig::LanguageVersion::ANSI_C:       version = "ANSI C";        break;
+        case BuildConfig::LanguageVersion::C99:          version = "C99";           break;
+        case BuildConfig::LanguageVersion::C11:          version = "C11";           break;
+        case BuildConfig::LanguageVersion::C17:          version = "C17";           break;
+        case BuildConfig::LanguageVersion::C23:          version = "C23";           break;
+        case BuildConfig::LanguageVersion::CPP_11:       version = "C++ 11";        break;
+        case BuildConfig::LanguageVersion::CPP_14:       version = "C++ 14";        break;
+        case BuildConfig::LanguageVersion::CPP_17:       version = "C++ 17";        break;
+        case BuildConfig::LanguageVersion::CPP_20:       version = "C++ 20";        break;
+        case BuildConfig::LanguageVersion::CPP_23:       version = "C++ 23";        break;
     }
-    print_info("language version: ", version);
+    print_info("Language version: ", version);
     print_info("");
 
+    // Preferred compiler
+    print_info("Preferred compiler: ", config.preferred_compiler != "" 
+            ? config.preferred_compiler 
+            : "Not specified");
+    print_info("");
+
+
     // Src dirs
-    print_info("source code directories:");
+    print_info("Source code directories:");
     for(auto dir : config.src_dirs) {
         print_info("    ", dir.path);
         if(dir.options.recursive) print_info("    ^ recursively");
@@ -63,7 +69,7 @@ void display_config(const BuildConfig& config) {
     print_info("");
 
     // include dirs
-    print_info("inclusion directories:");
+    print_info("Inclusion directories:");
     for(auto dir : config.include_dirs) {
         print_info("    ", dir.path);
         if(dir.options.recursive) print_info("    ^ recursively");
@@ -71,7 +77,7 @@ void display_config(const BuildConfig& config) {
     print_info("");
 
     // lib dirs
-    if(!config.lib_dirs.empty()) print_info("library directories:");
+    if(!config.lib_dirs.empty()) print_info("Library directories:");
     for(auto dir : config.lib_dirs) { 
         print_info("    ", dir.path);
         if(dir.options.recursive) print_info("    ^ recursively");
@@ -81,9 +87,9 @@ void display_config(const BuildConfig& config) {
     // Output
     std::string type;
     switch(config.output_type) {
-        case BuildConfig::OutputType::Executable:     type = "Executable";     break;
-        case BuildConfig::OutputType::StaticLibrary:  type = "StaticLibrary";  break;
-        case BuildConfig::OutputType::DynamicLibrary: type = "DynamicLibrary"; break;
+        case BuildConfig::OutputType::Executable:     type = "executable";      break;
+        case BuildConfig::OutputType::StaticLibrary:  type = "static library";  break;
+        case BuildConfig::OutputType::DynamicLibrary: type = "dynamic library"; break;
     }
 
     print_info("Output type: ", type);
@@ -161,7 +167,11 @@ void Build::set_defaults() {
 
 bool Build::build_program() {
     bool is_cpp = config.language_version >= BuildConfig::LanguageVersion::CPP_11;
-    const auto compiler = compiler::find_compiler(is_cpp);
+
+    const auto compiler = config.preferred_compiler != ""
+        ? config.preferred_compiler
+        : compiler::find_compiler(is_cpp);
+
     if(!compiler) {
         print_error("No C/C++ compiler found for this machine");
         return false;
