@@ -79,13 +79,13 @@ bool Init::execute() {
 
     if (!no_repo) {
         // Initialize git repo
-        if (!run_cmd("git init" + SILENCE, dir_name)) {
+        if (!run_cmd("git init", dir_name)) {
             print_error("Failed to initialize git repo in directory `", dir_name, "`");
             return false;
         }
 
         // Set branch to main or specified
-        if (!run_cmd("git branch -M " + branch_name + SILENCE, dir_name)) {
+        if (!run_cmd("git branch -M " + branch_name, dir_name)) {
             print_error("Failed to rename branch to `", branch_name, "` in the git repo located at `", dir_name, "`");
             return false;
         }
@@ -99,12 +99,12 @@ bool Init::execute() {
 
         // Make initial commit
         if(commit) {
-            if(!run_cmd("git add ." + SILENCE, dir_name)) {
+            if(!run_cmd("git add .", dir_name)) {
                 print_error("Failed to stage files on new repo");
                 return false;
             }
 
-            if(!run_cmd("git commit -m \"Initial commit\"" + SILENCE, dir_name)) {
+            if(!run_cmd("git commit -m \"Initial commit\"", dir_name)) {
                 print_error("Failed to perform initial commit on new repo");
                 return false;
             }
