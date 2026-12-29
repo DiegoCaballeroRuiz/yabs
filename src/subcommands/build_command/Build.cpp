@@ -10,10 +10,10 @@
 #include "Utils.h"
 #include "Filesystem.h"
 #include "BuildAPI.h"
+#include "Compiler.h"
 
 using namespace yabs;
 
-const std::string DEFAULT_FILE = "build.lua";
 
 Build::Build(const std::string &name)
     : Subcommand(name), help(false), release(false), no_lsp(false), display(false),
@@ -154,6 +154,15 @@ void Build::set_defaults() {
 }
 
 bool Build::build_program() {
+    bool is_cpp = config.language_version >= BuildConfig::LanguageVersion::CPP_11;
+    const auto compiler = compiler::find_compiler(is_cpp);
+    if(!compiler) {
+        print_error("No C/C++ compiler found for this machine");
+        return false;
+    }
+
+    print_info("detected `", *compiler, "` compiler available");
+
     print_todo("build_program not yet implemented");
     return false;
 }

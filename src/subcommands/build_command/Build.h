@@ -8,6 +8,10 @@
 namespace yabs {
 
 class Build : public Subcommand {
+
+    const std::string DEFAULT_FILE = "build.lua";
+
+
 protected:
     // Optional arguments
     bool help;
