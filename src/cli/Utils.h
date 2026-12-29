@@ -27,6 +27,13 @@ void print_todo(Ts&&... args) {
     std::cerr << '\n';
 }
 
+template <class... Ts>
+void print_info(Ts&... args) {
+    std::cout << "\033[34mINFO:\033[0m ";
+    (std::cout << ... << std::forward<Ts>(args));
+    std::cout << '\n';
+}
+
 inline void print_param(const std::string_view name, std::string_view description) {
     constexpr std::size_t columnWidth = 15;
 

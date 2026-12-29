@@ -1,6 +1,9 @@
 #include "Filesystem.h"
+
 #include <cstdlib>
 #include <filesystem>
+
+#include "Utils.h"
 
 using namespace yabs;
 
@@ -14,6 +17,8 @@ std::string yabs::os_path(std::initializer_list<std::string_view> path) {
 }
 
 bool yabs::run_cmd(const std::string& command, const std::filesystem::path& working_dir) {
+    print_info("running `", command, "`");
+
     std::filesystem::path path_before = std::filesystem::current_path();
     std::filesystem::current_path(working_dir);
 
