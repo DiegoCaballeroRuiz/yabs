@@ -16,25 +16,25 @@ using namespace yabs;
 
 
 Build::Build(const std::string &name)
-    : Subcommand(name), help(false), release(false), no_lsp(false), display(false),
+    : Subcommand(name), help(false), release(false), no_lsp(false), verbose(false),
     jobs(1), build_file(DEFAULT_FILE), config(), task_configs()
 {}
 
 bool Build::init(Args& args) {
     parser.register_flag("--help",    &help,       "print this message");
     parser.register_flag("--release", &release,    "compile in release mode (optimizations and stripped debug info)");
-    parser.register_flag("--no-lsp",  &no_lsp,     "Don't generate a `compile_commands.json` file");
-    parser.register_flag("--display", &display,    "display information about the build before building");
-    parser.register_flag("-j",        &jobs,       "Number of parallel jobs to compile with");
+    parser.register_flag("--no-lsp",  &no_lsp,     "don't generate a `compile_commands.json` file");
+    parser.register_flag("--verbose", &verbose,    "display extra information about the build and during the build process");
+    parser.register_flag("-j",        &jobs,       "number of parallel jobs to compile with");
     parser.register_flag("--file",    &build_file, "the name of the build script file (build.lua by default)");
 
     return Subcommand::init(args);
 }
 
 void display_config(const BuildConfig& config) {
-    std::cout << "--------------------\n";
-    std::cout << "BUILD CONFIGURATION:\n";
-    std::cout << "--------------------\n";
+    print_info("-------------------");
+    print_info("BUILD CONFIGURATION");
+    print_info("-------------------");
 
     // Version
     std::string version;
@@ -51,31 +51,32 @@ void display_config(const BuildConfig& config) {
         case BuildConfig::LanguageVersion::CPP_20:       version = "CPP_20";       break;
         case BuildConfig::LanguageVersion::CPP_23:       version = "CPP_23";       break;
     }
-    std::cout << "language version: " << version << "\n\n";
+    print_info("language version: ", version);
+    print_info("");
 
     // Src dirs
-    std::cout << "src dirs:";
+    print_info("source code directories:");
     for(auto dir : config.src_dirs) {
-        std::cout << "\n    " << dir.path;
-        if(dir.options.recursive) std::cout << " (recursive)";
+        print_info("    ", dir.path);
+        if(dir.options.recursive) print_info("    ^ recursively");
     }
-    std::cout << "\n\n";
+    print_info("");
 
     // include dirs
-    std::cout << "include dirs:";
+    print_info("inclusion directories:");
     for(auto dir : config.include_dirs) {
-        std::cout << "\n    " << dir.path;
-        if(dir.options.recursive) std::cout << " (recursive)";
+        print_info("    ", dir.path);
+        if(dir.options.recursive) print_info("    ^ recursively");
     }
-    std::cout << "\n\n";
+    print_info("");
 
     // lib dirs
-    if(!config.lib_dirs.empty()) std::cout << "lib dirs:";
+    if(!config.lib_dirs.empty()) print_info("library directories:");
     for(auto dir : config.lib_dirs) { 
-        std::cout << "\n    " << dir.path;
-        if(dir.options.recursive) std::cout << " (recursive)"; 
+        print_info("    ", dir.path);
+        if(dir.options.recursive) print_info("    ^ recursively");
     }
-    if(!config.lib_dirs.empty()) std::cout << "\n\n";
+    if(!config.lib_dirs.empty()) print_info("");
 
     // Output
     std::string type;
@@ -85,10 +86,15 @@ void display_config(const BuildConfig& config) {
         case BuildConfig::OutputType::DynamicLibrary: type = "DynamicLibrary"; break;
     }
 
-    std::cout << "Output type: " << type << "\n\n";
-    std::cout << "Output name: " << config.output_name << "\n\n";
-    std::cout << "Output dir: "  << config.output_dir  << "\n";
-    std::cout << "--------------------\n\n";
+    print_info("Output type: ", type);
+    print_info("");
+
+    print_info("Output name: ", config.output_name); 
+    print_info("");
+
+    print_info("Output dir: " , config.output_dir);
+    print_info("--------------------"); 
+    print_info("");
 }
 
 
@@ -99,7 +105,7 @@ bool Build::read_config() {
             print_error("build file with name `", build_file, "` not found");
             return false;
         } else {
-            std::cout << "no `build.lua` file found. Using default configuration...\n";
+            print_info("no `build.lua` file found. Using default configuration...");
             set_defaults();
             return true;
         }
@@ -171,7 +177,7 @@ bool Build::execute() {
     if(!read_config()) 
         return false;
 
-    if(display)
+    if(verbose)
         display_config(config);
 
     return build_program();

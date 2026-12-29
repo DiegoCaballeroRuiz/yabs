@@ -17,7 +17,7 @@ protected:
     bool help;
     bool release;
     bool no_lsp;
-    bool display;
+    bool verbose;
     int jobs;
     std::string build_file;
 
