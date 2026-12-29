@@ -6,10 +6,10 @@ namespace yabs {
 namespace compiler {
 
 #if defined(_WIN32)
-    constexpr auto CC_CANDIDATES = {"cl", "clang", "gcc"};
+    constexpr auto CC_CANDIDATES   = {"cl", "clang",   "gcc"};
     constexpr auto CPPC_CANDIDATES = {"cl", "clang++", "g++"};
 #else
-    constexpr auto CC_CANDIDATES = {"cc", "clang", "gcc"};
+    constexpr auto CC_CANDIDATES   = {"cc",  "clang",   "gcc"};
     constexpr auto CPPC_CANDIDATES = {"c++", "clang++", "g++"};
 #endif
 
