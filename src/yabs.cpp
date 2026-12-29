@@ -15,6 +15,7 @@ int main(int argc, char **argv) {
     parser.register_positional("SUBCOMMAND", &subcommand, "subcommand to run");
 
     if(!parser.parse(args)) {
+        std::cout << "yabs: yet another build system\n\n";
         parser.print_usage();
         yabs::print_subcommands();
         return 1;
