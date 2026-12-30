@@ -28,7 +28,7 @@ void print_todo(Ts&&... args) {
 }
 
 template <class... Ts>
-void print_info(Ts&... args) {
+void print_info(Ts&&... args) {
     std::cout << "\033[34mINFO:\033[0m ";
     (std::cout << ... << std::forward<Ts>(args));
     std::cout << '\n';
