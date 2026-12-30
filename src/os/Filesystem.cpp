@@ -38,13 +38,14 @@ std::optional<std::ofstream> create_file(const std::filesystem::path& path) {
     return file;
 }
 
-bool create_file_with_content(const std::filesystem::path& path, std::string_view content) {
+bool create_file_with_content(const std::filesystem::path& path, const unsigned char* data, std::size_t data_len) {
     auto file = yabs::create_file(path);
-    if(!file) {
-        print_error("failed to create file `", path, "`");
-        return false;
-    }
+    if(!file) return false;
 
-    *file << content;
+    file->write(reinterpret_cast<const char*>(data), data_len);
+
+    file->close();
+    if (!*file) return false;
+
     return true;
 }
