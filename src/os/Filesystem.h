@@ -1,6 +1,9 @@
 #include <filesystem>
 #include <initializer_list>
-#include <string>
+#include <optional>
+#include <fstream>
+#include <string_view>
+
 namespace yabs {
 
 #ifdef _WIN32
@@ -12,5 +15,8 @@ const std::string SILENCE = std::string(" >") + NULL_DEVICE + " 2>&1";
 
 std::string os_path(std::initializer_list<std::string_view> path);
 bool run_cmd(const std::string& command, const std::filesystem::path& working_dir = std::filesystem::current_path());
+
+std::optional<std::ofstream> create_file(const std::filesystem::path& path);
+bool create_file_with_content(const std::filesystem::path& path, std::string_view content);
 
 } // namespace yabs

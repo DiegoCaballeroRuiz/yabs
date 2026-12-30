@@ -27,3 +27,24 @@ bool yabs::run_cmd(const std::string& command, const std::filesystem::path& work
     std::filesystem::current_path(path_before);
     return exit_code == 0;
 }
+
+std::optional<std::ofstream> create_file(const std::filesystem::path& path) {
+    std::ofstream file(path);
+    if(!file) {
+        return std::nullopt;
+    }
+
+    print_info("Created file `", path, "`");
+    return file;
+}
+
+bool create_file_with_content(const std::filesystem::path& path, std::string_view content) {
+    auto file = yabs::create_file(path);
+    if(!file) {
+        print_error("failed to create file `", path, "`");
+        return false;
+    }
+
+    *file << content;
+    return true;
+}
