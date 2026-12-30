@@ -3,6 +3,8 @@
 #include <filesystem>
 #include <string>
 
+#include "BuildConfig.h"
+
 using namespace yabs;
 
 void lapi::create_yabs_table(BuildConfig* config, bool profile, lua_State* L) {
@@ -108,35 +110,46 @@ int lapi::set_language_version(lua_State* L) {
     return 0;
 }
 
-static BuildConfig::AppendDir read_dir(lua_State* L) {
+static BuildConfig::AppendDir read_append_dir(lua_State* L) {
+    // Getting dir name
     std::size_t dir_len = 0;
     const char* dir_ptr = luaL_checklstring(L, 2, &dir_len);
-
     std::string dir(dir_ptr, dir_len);
 
-    return BuildConfig::AppendDir{
-        dir, 
-        BuildConfig::AppendDir::Opts{true} // TODO: check the options table for "recursive" field
-    };
+    // Geting dir opts
+    BuildConfig::AppendDir::Opts opts{true}; // Recursive by default
+    if(!lua_isnoneornil(L, 3)) {
+        luaL_checktype(L, 3, LUA_TTABLE);
+        lua_getfield(L, 3, "recursive");
+
+        if (!lua_isnil(L, -1)) {
+            luaL_checktype(L, -1, LUA_TBOOLEAN);
+            opts.recursive = lua_toboolean(L, -1);
+        }
+
+        lua_pop(L, 1);
+    }
+
+    return BuildConfig::AppendDir{dir, opts};
 }
 
 int lapi::add_src_dir(lua_State* L) {
     BuildConfig* config = static_cast<BuildConfig*>(lua_touserdata(L, lua_upvalueindex(1)));
-    config->src_dirs.push_back(read_dir(L));
+    config->src_dirs.push_back(read_append_dir(L));
 
     return 0;
 }
 
 int lapi::add_include_dir(lua_State* L) {
     BuildConfig* config = static_cast<BuildConfig*>(lua_touserdata(L, lua_upvalueindex(1)));
-    config->include_dirs.push_back(read_dir(L));
+    config->include_dirs.push_back(read_append_dir(L));
 
     return 0;
 }
 
 int lapi::add_lib_dir(lua_State* L) {
     BuildConfig* config = static_cast<BuildConfig*>(lua_touserdata(L, lua_upvalueindex(1)));
-    config->lib_dirs.push_back(read_dir(L));
+    config->lib_dirs.push_back(read_append_dir(L));
 
     return 0;
 }
