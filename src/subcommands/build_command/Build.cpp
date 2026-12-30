@@ -2,6 +2,7 @@
 
 #include <filesystem>
 #include <lua.hpp>
+#include <optional>
 
 #include "ArgParser.h"
 #include "BuildConfig.h"
@@ -23,11 +24,11 @@ Build::Build(const std::string &name)
 bool Build::init(Args& args) {
     parser.register_flag("--help",    &help,       "print this message");
     parser.register_flag("--release", &release,    "compile in release mode (optimizations and stripped debug info)");
-    parser.register_flag("--no-lsp",  &no_lsp,     "don't generate a `compile_commands.json` file");
+    parser.register_flag("--no-lsp",  &no_lsp,     "TODO: don't generate a `compile_commands.json` file");
     parser.register_flag("--verbose", &verbose,    "display extra information about the build and during the build process");
     parser.register_flag("--cpp",     &cpp,        "if no language version is specified, use C++11 instead of C99");
     parser.register_flag("-j",        &jobs,       "TODO: number of parallel jobs to compile with");
-    parser.register_flag("--file",    &build_file, "the name of the build script file (build.lua by default)");
+    parser.register_flag("--file",    &build_file, "the name of the build script file (`build.lua` by default)");
 
     return Subcommand::init(args);
 }
@@ -56,16 +57,16 @@ void display_config(const BuildConfig& config) {
     print_info("");
 
     // Preferred compiler
-    print_info("Preferred compiler: ", config.preferred_compiler != "" 
-            ? config.preferred_compiler 
-            : "Not specified");
+    print_info("Preferred compiler: ", config.preferred_compiler.empty()
+            ? "Not specified"
+            : config.preferred_compiler);
     print_info("");
 
 
     // Src dirs
     print_info("Source code directories:");
     for(auto dir : config.src_dirs) {
-        print_info("    ", dir.path);
+        print_info("    ", dir.path.string());
         if(dir.options.recursive) print_info("    ^ recursively");
     }
     print_info("");
@@ -73,7 +74,7 @@ void display_config(const BuildConfig& config) {
     // include dirs
     print_info("Inclusion directories:");
     for(auto dir : config.include_dirs) {
-        print_info("    ", dir.path);
+        print_info("    ", dir.path.string());
         if(dir.options.recursive) print_info("    ^ recursively");
     }
     print_info("");
@@ -81,7 +82,7 @@ void display_config(const BuildConfig& config) {
     // lib dirs
     if(!config.lib_dirs.empty()) print_info("Library directories:");
     for(auto dir : config.lib_dirs) { 
-        print_info("    ", dir.path);
+        print_info("    ", dir.path.string());
         if(dir.options.recursive) print_info("    ^ recursively");
     }
     if(!config.lib_dirs.empty()) print_info("");
@@ -100,7 +101,7 @@ void display_config(const BuildConfig& config) {
     print_info("Output name: ", config.output_name); 
     print_info("");
 
-    print_info("Output dir: " , config.output_dir);
+    print_info("Output dir: " , config.output_dir.string());
     print_info("--------------------"); 
     print_info("");
 }
@@ -109,7 +110,7 @@ void display_config(const BuildConfig& config) {
 bool Build::read_config() {
     if(!std::filesystem::exists(build_file)) {
 
-        if(build_file != build_file) {
+        if(build_file != DEFAULT_FILE) {
             print_error("build file with name `", build_file, "` not found");
             return false;
         } else {
@@ -178,7 +179,7 @@ bool Build::build_program() {
     // Get the compiler
     bool is_cpp = config.language_version >= BuildConfig::LanguageVersion::CPP_11;
 
-    const auto compiler = config.preferred_compiler != ""
+    const auto compiler = !config.preferred_compiler.empty()
         ? config.preferred_compiler
         : compiler::find_compiler(is_cpp);
 
@@ -198,10 +199,10 @@ bool Build::build_program() {
             return false;
         }
 
-        std::string gitignore_path = os_path({".yabs", ".gitignore"});
+        std::filesystem::path gitignore_path = os_path({".yabs", ".gitignore"});
         auto gitignore = create_file(gitignore_path);
         if(!gitignore) {
-            print_error("Failed to create file `", gitignore_path, "`");
+            print_error("Failed to create file `", gitignore_path.string(), "`");
             return false;
         }
 
@@ -219,7 +220,7 @@ bool Build::build_program() {
 
     while(auto file = state.pop_source_file()) {
         std::string compile_command = 
-            *compiler 
+            *compiler
             + " " 
             + include_string 
             + " " 
@@ -228,7 +229,7 @@ bool Build::build_program() {
             + file->string()
             + " "
             + output_flag
-            + os_path({".yabs", file->stem().string()})
+            + os_path({".yabs", file->stem().string()}).string()
             + output_extension;
 
         if(!run_cmd(compile_command)) {
@@ -240,34 +241,33 @@ bool Build::build_program() {
     // Compile the final program
     if(!std::filesystem::exists(config.output_dir)) {
         std::filesystem::create_directories(config.output_dir);
-        print_info("Created directory `", config.output_dir, "`");
+        print_info("Created directory `", config.output_dir.string(), "`");
     }
 
+    std::filesystem::path output_path = os_path({config.output_dir, config.output_name});
     std::string compile_command;
     if(on_windows) {
         switch(config.output_type) {
             case BuildConfig::OutputType::Executable:
-                compile_command = *compiler + " .yabs\\*.o /Fe " + os_path({config.output_dir, config.output_name}) + ".exe";
+                compile_command = *compiler + " .yabs\\*.o /Fe " + output_path.string() + ".exe";
                 break;
             case BuildConfig::OutputType::StaticLibrary:
-                // lib /OUT:foo.lib foo.obj
-                compile_command = "lib /OUT:" + os_path({config.output_dir, config.output_name}) + ".lib .yabs\\*.o";
+                compile_command = "lib /OUT:" + output_path.string() + ".lib .yabs\\*.o";
                 break;
             case BuildConfig::OutputType::DynamicLibrary:
-                // cl /LD foo.c /Febin\mylib.dll
-                compile_command = *compiler + " /LD .yabs\\*.o /Fe " + os_path({config.output_dir, config.output_name}) + ".dll";
+                compile_command = *compiler + " /LD .yabs\\*.o /Fe " + output_path.string() + ".dll";
                 break;
         }
     } else {
         switch(config.output_type) {
             case BuildConfig::OutputType::Executable:
-                compile_command = *compiler + " .yabs/*.o -o " + os_path({config.output_dir, config.output_name});
+                compile_command = *compiler + " .yabs/*.o -o " + output_path.string();
                 break;
             case BuildConfig::OutputType::StaticLibrary:
-                compile_command = "ar rcs " + os_path({config.output_dir, config.output_name}) + ".a .yabs/*.o";
+                compile_command = "ar rcs " + output_path.string() + ".a .yabs/*.o";
                 break;
             case BuildConfig::OutputType::DynamicLibrary:
-                compile_command = *compiler + " -shared -fPIC .yabs/*.o -o " + os_path({config.output_dir, config.output_name}) + ".so";
+                compile_command = *compiler + " -shared -fPIC .yabs/*.o -o " + output_path.string() + ".so";
                 break;
         }
     }

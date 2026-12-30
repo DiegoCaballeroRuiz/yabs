@@ -7,10 +7,10 @@
 
 using namespace yabs;
 
-std::string yabs::os_path(std::initializer_list<std::string_view> path) {
+std::filesystem::path yabs::os_path(std::initializer_list<std::filesystem::path> path) {
     std::filesystem::path final_path;
 
-    for(auto s : path)
+    for(const auto& s : path)
         final_path /= s;
 
     return final_path;
@@ -34,7 +34,7 @@ std::optional<std::ofstream> yabs::create_file(const std::filesystem::path& path
         return std::nullopt;
     }
 
-    print_info("Created file `", path, "`");
+    print_info("Created file `", path.string(), "`");
     return file;
 }
 

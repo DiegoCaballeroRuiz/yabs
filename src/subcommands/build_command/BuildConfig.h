@@ -1,7 +1,7 @@
 #pragma once
 
 #include <cstdint>
-#include <string>
+#include <filesystem>
 #include <vector>
 
 namespace yabs {
@@ -38,7 +38,7 @@ struct BuildConfig {
             bool recursive = true;
         };
 
-        std::string path;
+        std::filesystem::path path;
         Opts options;
     };
 
@@ -52,7 +52,7 @@ struct BuildConfig {
 
     OutputType output_type;
     std::string output_name;
-    std::string output_dir;
+    std::filesystem::path output_dir;
 
     std::string preferred_compiler;
 };

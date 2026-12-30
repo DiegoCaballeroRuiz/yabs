@@ -1,5 +1,4 @@
  #include "BuildState.h"
-#include "Utils.h"
 
 #include <filesystem>
 #include <optional>
@@ -22,19 +21,19 @@ BuildState::BuildState(const BuildConfig& config)
 std::optional<std::filesystem::path> BuildState::pop_source_file() {
     if(remaining_source_files.empty()) return std::nullopt;
 
-    std::string file = remaining_source_files[remaining_source_files.size() - 1];
+    std::filesystem::path file = remaining_source_files.back();
     remaining_source_files.pop_back();
     return file;
 }
 
-std::filesystem::path BuildState::include(bool windows_style) const {
+std::string BuildState::include(bool windows_style) const {
     std::stringstream ss;
     std::string include_flag = windows_style ? "/I" : "-I";
 
-    for(std::string file : include_dirs) 
-        ss << include_flag << file << " ";
+    for(const std::filesystem::path& file : include_dirs) 
+        ss << include_flag << file.string() << " ";
 
-    return std::filesystem::path(ss.str());
+    return ss.str();
 }
 
 void BuildState::append_include_recursive(const std::filesystem::path& path) {

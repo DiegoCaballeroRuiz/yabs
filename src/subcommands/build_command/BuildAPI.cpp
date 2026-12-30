@@ -114,7 +114,7 @@ static BuildConfig::AppendDir read_append_dir(lua_State* L) {
     // Getting dir name
     std::size_t dir_len = 0;
     const char* dir_ptr = luaL_checklstring(L, 2, &dir_len);
-    std::string dir(dir_ptr, dir_len);
+    std::filesystem::path dir(std::string(dir_ptr, dir_len));
 
     // Geting dir opts
     BuildConfig::AppendDir::Opts opts{true}; // Recursive by default
@@ -183,7 +183,7 @@ int lapi::set_output_name(lua_State* L) {
     std::size_t name_len = 0;
     const char* name_ptr = luaL_checklstring(L, 2, &name_len);
 
-    config->output_name.assign(name_ptr, name_len);
+    config->output_name = std::string(name_ptr, name_len);
     return 0;
 }
 
@@ -193,7 +193,7 @@ int lapi::set_output_dir(lua_State* L) {
     std::size_t dir_len = 0;
     const char* dir_ptr = luaL_checklstring(L, 2, &dir_len);
 
-    config->output_dir.assign(dir_ptr, dir_len);
+    config->output_dir = std::filesystem::path(std::string(dir_ptr, dir_len));
     return 0;
 }
 
@@ -203,6 +203,6 @@ int lapi::set_preferred_compiler(lua_State* L) {
     std::size_t comp_len = 0;
     const char* comp_ptr = luaL_checklstring(L, 2, &comp_len);
 
-    config->preferred_compiler.assign(comp_ptr, comp_len);
+    config->preferred_compiler = std::string(comp_ptr, comp_len);
     return 0;
 }

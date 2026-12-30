@@ -1,6 +1,7 @@
 #pragma once
 
 #include <optional>
+#include <string>
 #include <vector>
 #include <filesystem>
 
@@ -19,7 +20,7 @@ public:
     ~BuildState() = default;
 
     std::optional<std::filesystem::path> pop_source_file();
-    std::filesystem::path include(bool windows_style) const;
+    std::string include(bool windows_style) const;
 };
 
 } // namespace yabs

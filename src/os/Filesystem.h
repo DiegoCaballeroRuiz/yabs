@@ -3,7 +3,7 @@
 #include <initializer_list>
 #include <optional>
 #include <fstream>
-#include <string_view>
+#include <string>
 
 namespace yabs {
 
@@ -14,7 +14,7 @@ namespace yabs {
 #endif
 const std::string SILENCE = std::string(" >") + NULL_DEVICE + " 2>&1";
 
-std::string os_path(std::initializer_list<std::string_view> path);
+std::filesystem::path os_path(std::initializer_list<std::filesystem::path> path);
 bool run_cmd(const std::string& command, const std::filesystem::path& working_dir = std::filesystem::current_path());
 
 std::optional<std::ofstream> create_file(const std::filesystem::path& path);

@@ -1,5 +1,7 @@
 #include "Run.h"
 
+#include <filesystem>
+
 #include "Utils.h"
 #include "Filesystem.h"
 
@@ -18,8 +20,8 @@ bool Run::execute() {
         return false;
     }
 
-    std::string executable_path = os_path({config.output_dir, config.output_name});
-    if(!run_cmd(os_path({".", executable_path}))) {
+    std::filesystem::path executable_path = os_path({config.output_dir, config.output_name});
+    if(!run_cmd(os_path({".", executable_path}).string())) {
         print_error("Application failed in runtime");
         return false;
     };
