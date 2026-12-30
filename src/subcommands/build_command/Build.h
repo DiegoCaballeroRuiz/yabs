@@ -8,9 +8,7 @@
 namespace yabs {
 
 class Build : public Subcommand {
-
     const std::string DEFAULT_FILE = "build.lua";
-
 
 protected:
     // Optional arguments
@@ -18,6 +16,7 @@ protected:
     bool release;
     bool no_lsp;
     bool verbose;
+    bool cpp;
     int jobs;
     std::string build_file;
 
@@ -25,10 +24,10 @@ protected:
     BuildConfig config;
     std::vector<BuildConfig> task_configs;
 
-    // private methods
+    // Private methods
     bool read_config();
     void set_defaults();
-    
+
     bool build_program();
 public:
     Build(const std::string& name = "yabs build");

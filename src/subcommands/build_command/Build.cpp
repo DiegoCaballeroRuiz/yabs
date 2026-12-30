@@ -16,7 +16,7 @@ using namespace yabs;
 
 Build::Build(const std::string &name)
     : Subcommand(name), help(false), release(false), no_lsp(false), verbose(false),
-    jobs(1), build_file(DEFAULT_FILE), config(), task_configs()
+    cpp(false), jobs(1), build_file(DEFAULT_FILE), config(), task_configs()
 {}
 
 bool Build::init(Args& args) {
@@ -24,6 +24,7 @@ bool Build::init(Args& args) {
     parser.register_flag("--release", &release,    "compile in release mode (optimizations and stripped debug info)");
     parser.register_flag("--no-lsp",  &no_lsp,     "don't generate a `compile_commands.json` file");
     parser.register_flag("--verbose", &verbose,    "display extra information about the build and during the build process");
+    parser.register_flag("--cpp",     &cpp,        "if no language version is specified, use C++11 instead of C99");
     parser.register_flag("-j",        &jobs,       "number of parallel jobs to compile with");
     parser.register_flag("--file",    &build_file, "the name of the build script file (build.lua by default)");
 
@@ -133,6 +134,13 @@ bool Build::read_config() {
 }
 
 void Build::set_defaults() {
+    // No language version specified
+    if(config.language_version == BuildConfig::LanguageVersion::NotSpecified) {
+        config.language_version = cpp 
+            ? BuildConfig::LanguageVersion::CPP_11
+            : BuildConfig::LanguageVersion::C99;
+    }
+
     // No src directories specified
     if(config.src_dirs.empty()) {
         config.src_dirs.push_back(
