@@ -26,7 +26,11 @@ bool New::execute() {
     }
 
     // Create directory with name `dir_name`
-    std::filesystem::create_directory(dir_name);
+    if(!std::filesystem::create_directory(dir_name)) {
+        print_error("Failed to create directory `", dir_name, "`");
+        return false;
+    }; 
+    print_info("Created directory `", dir_name, "`");
 
     // Move on to the init functionality
     return Init::execute();
