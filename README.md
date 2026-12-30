@@ -1,24 +1,34 @@
 # yabs - Yet another build system
-`yabs` will be a C/C++ build system that uses lua scripts as build recipes. It is meant to be simple to use for simple projects, just because writing a couple lines of lua is easier for me than writing a makefile.
+`yabs` is a C/C++ build system that uses lua scripts as build recipes. It is meant to be simple to use for simple projects, just because writing a couple lines of lua is easier for me than writing a makefile, especially as a project grows
 
-## Desired features
-- Sane defaults: Being able to write a generic build script in very few lines of lua using default configuration options
-- Platform agnostic: Compiles code for *Linux*, *Windows* and *MacOS*.
-- Recursive inclusion of include directories.
-- Recursive building of .c and .cpp files.
+## Features
+- Sane defaults: you don't even need to provide a build script if you are fine with `yabs`' default behaviour
+    - You can also add only overrides to the build script to make it leaner
+- Recursive inclusion of include directories. (via `yabs:add_include_dir`)
+- Recursive building of .c and .cpp files. (via `yabs:add_src_dir`)
+
+## On the roadmap
+- Platform agnostic: Compiles code for *Linux*, *Windows* and *MacOS*. (This might actually work, I just haven't tested on platforms other than linux)
 - Generation of `compile-commands.json` files for the clangd language server.
     - Automatic generation of a `.clangd` file aswell.
-- Dependency management via git repos.
+- A declarative task system to build dependencies
+- Asyncronous work for faster builds
+- Incremental builds
 
-## Other goals
-- Small codebase.
-- Dependency free (outside of lua, of course).
-- Simple documentation hosted on the github wiki or github pages.
-- Compiler centric: vendoring lua and yabs in a project would allow building it with only a C++ compiler.
-- Faster than `CMake` (hopefully).
-- Self hosting as an option for the user: allowing building `yabs` with `yabs`.
-- Actually finishing this project :p.
+## Installation
+The only installation option is to build from source, ironically, using cmake
+```bash
+$ git clone https://github.com/DiegoCaballeroRuiz/yabs
+$ cd yabs
+$ cmake -B build
+$ cmake --install build
+```
 
-## Maybes
-- Wtiting it using only C++11 features to make it more portable (will try).
-- Writing it in C instead of C++ to make it more portable (not that interested).
+Once `yabs` is mature enough it will be built using itself (which you can already sort of do!)
+
+## Known issues
+- `yabs` does not clean up object files that it no longer needs, it is recommended to run this as the build command:
+```bash
+$ rm -rf .yabs/ && yabs build
+```
+- `yabs` does not currently use the C/C++ version other than to use a C or C++ compiler.
