@@ -5,14 +5,10 @@
 ---@alias Profile "release"|"debug"
 ---@alias Version "ANSI C"|"C99"|"C11"|"C17"|"C23"|"C++11"|"C++14"|"C++17"|"C++20"|"C++23"
 ---@alias OutputType "staticlib"|"dynamiclib"|"executable"
----@alias WaitStep "compiling"|"linking"
 ---@alias Dir string[]
 
 ---@class AppendDirOpt
 ---@field recursive boolean
-
----@class WaitOpts
----@field step WaitStep
 
 ------------
 --- TASK ---
@@ -55,9 +51,8 @@ function task:set_output_type(type) end
 function task:set_output_dir(dir) end
 
 --- Wait for a task before doing actions on this one
----@param task task
----@param opts WaitOpts
-function task:wait_for(task, opts) end
+---@param ...task 
+function task:depends_on(...) end
 
 ------------
 --- Yabs --- 

@@ -48,5 +48,5 @@ yabs:set_output_name("yabs")
 yabs:set_output_type("executable")
 yabs:set_output_dir(yabs.dir("target", yabs.build_profile()))
 
--- The default task will now wait for `lua_task` to be done building before starting the linking step
-yabs:wait_for(lua_task, { step = "linking" })
+-- The default task will now wait for `lua_task` to be done building before starting the library linking step
+yabs:depends_on(lua_task)
