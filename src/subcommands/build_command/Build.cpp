@@ -247,30 +247,21 @@ bool Build::build_program() {
 
     } else {
         std::string compile_command;
-        std::string extra_command;
         switch(config.output_type) {
             case BuildConfig::OutputType::Executable:
                 compile_command = *compiler + " .yabs/*.o -o " + os_path({config.output_dir, config.output_name});
                 break;
             case BuildConfig::OutputType::StaticLibrary:
-                compile_command = *compiler + " -c .yabs/*.o -o .yabs/" + config.output_name + ".o";
-                extra_command = *compiler + " .yabs/" + config.output_name + ".o -o" + os_path({config.output_dir, config.output_name});
+                compile_command = "ar rcs " + os_path({config.output_dir, config.output_name}) + ".a .yabs/*.o";
                 break;
             case BuildConfig::OutputType::DynamicLibrary:
-                compile_command = *compiler + "-shared -fPIC .yabs/*.o -o " + os_path({config.output_dir, config.output_name});
+                compile_command = *compiler + " -shared -fPIC .yabs/*.o -o " + os_path({config.output_dir, config.output_name}) + ".so";
                 break;
         }
 
         if(!run_cmd(compile_command)) {
             print_error("Failed to compile final binary output");
             return false;
-        }
-
-        if(!extra_command.empty()) {
-            if(!run_cmd(extra_command)) {
-                print_error("Failed to compile final binary output");
-                return false;
-            }
         }
     }
 
