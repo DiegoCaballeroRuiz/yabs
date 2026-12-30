@@ -28,7 +28,7 @@ bool yabs::run_cmd(const std::string& command, const std::filesystem::path& work
     return exit_code == 0;
 }
 
-std::optional<std::ofstream> create_file(const std::filesystem::path& path) {
+std::optional<std::ofstream> yabs::create_file(const std::filesystem::path& path) {
     std::ofstream file(path);
     if(!file) {
         return std::nullopt;
@@ -38,7 +38,7 @@ std::optional<std::ofstream> create_file(const std::filesystem::path& path) {
     return file;
 }
 
-bool create_file_with_content(const std::filesystem::path& path, const unsigned char* data, std::size_t data_len) {
+bool yabs::create_file_with_content(const std::filesystem::path& path, const unsigned char* data, std::size_t data_len) {
     auto file = yabs::create_file(path);
     if(!file) return false;
 
