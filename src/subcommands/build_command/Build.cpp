@@ -243,10 +243,22 @@ bool Build::build_program() {
         print_info("Created directory `", config.output_dir, "`");
     }
 
+    std::string compile_command;
     if(on_windows) {
-
+        switch(config.output_type) {
+            case BuildConfig::OutputType::Executable:
+                compile_command = *compiler + " .yabs\\*.o /Fe " + os_path({config.output_dir, config.output_name}) + ".exe";
+                break;
+            case BuildConfig::OutputType::StaticLibrary:
+                // lib /OUT:foo.lib foo.obj
+                compile_command = "lib /OUT:" + os_path({config.output_dir, config.output_name}) + ".lib .yabs\\*.o";
+                break;
+            case BuildConfig::OutputType::DynamicLibrary:
+                // cl /LD foo.c /Febin\mylib.dll
+                compile_command = *compiler + " /LD .yabs\\*.o /Fe " + os_path({config.output_dir, config.output_name}) + ".dll";
+                break;
+        }
     } else {
-        std::string compile_command;
         switch(config.output_type) {
             case BuildConfig::OutputType::Executable:
                 compile_command = *compiler + " .yabs/*.o -o " + os_path({config.output_dir, config.output_name});
@@ -258,11 +270,11 @@ bool Build::build_program() {
                 compile_command = *compiler + " -shared -fPIC .yabs/*.o -o " + os_path({config.output_dir, config.output_name}) + ".so";
                 break;
         }
+    }
 
-        if(!run_cmd(compile_command)) {
-            print_error("Failed to compile final binary output");
-            return false;
-        }
+    if(!run_cmd(compile_command)) {
+        print_error("Failed to compile final binary output");
+        return false;
     }
 
     print_info("Program compiled succesfully");
