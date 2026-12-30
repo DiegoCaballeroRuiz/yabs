@@ -5,7 +5,7 @@
 
 #include "Filesystem.h"
 #include "Utils.h"
-#include "embedded/embedded.h"
+#include "embedded.h"
 
 using namespace yabs;
 
@@ -42,39 +42,47 @@ bool Init::execute() {
 
     if (!no_example) {
         // Create src/ directory
-        if (!std::filesystem::create_directory(os_path({dir_name, "src"}))) {
+        std::string src_path = os_path({dir_name, "src"});
+        if (!std::filesystem::create_directory(src_path)) {
             print_error("Failed to create the `src` directory");
             return false;
         };
+        print_info("Created directory `", src_path, "`");
 
         if (cpp) {
             // Create source file
-            std::ofstream src(os_path({dir_name, "src", "main.cpp"}));
-            src << embed::main_cpp;
-            src.close();
+            std::string main_path = os_path({dir_name, "src", "main.cpp"});
+            if(!create_file_with_content(main_path, embed::main_cpp, embed::main_cpp_len)) {
+                print_error("Could not create or write to file `", main_path, "`");
+            }
 
             // Create build file
-            std::ofstream build(os_path({dir_name, "build.lua"}));
-            build << embed::build_cpp;
-            build.close();
+            std::string build_path = os_path({dir_name, "build.lua"});
+            if(!create_file_with_content(build_path, embed::build_cpp, embed::build_cpp_len)) {
+                print_error("Could not create or write to file `", build_path, "`");
+            }
+
         } else {
             // Create source file
-            std::ofstream src(os_path({dir_name, "src", "main.c"}));
-            src << embed::main_c;
-            src.close();
+            std::string main_path = os_path({dir_name, "src", "main.c"});
+            if(!create_file_with_content(main_path, embed::main_c, embed::main_c_len)) {
+                print_error("Could not create or write to file `", main_path, "`");
+            }
 
             // Create build file
-            std::ofstream build(os_path({dir_name, "build.lua"}));
-            build << embed::build_c;
-            build.close();
+            std::string build_path = os_path({dir_name, "build.lua"});
+            if(!create_file_with_content(build_path, embed::build_c, embed::build_c_len)) {
+                print_error("Could not create or write to file `", build_path, "`");
+            }
         }
     }
 
     // Create .clangd lsp-info file
     if(!no_lsp) {
-        std::ofstream clangd(os_path({dir_name, ".clangd"}));
-        clangd << embed::dot_clangd;
-        clangd.close();
+        std::string clangd_path = os_path({dir_name, ".clangd"});
+        if(!create_file_with_content(clangd_path, embed::dot_clangd, embed::dot_clangd_len)) {
+            print_error("Could not create or write to file `", clangd_path, "`");
+        }
     }
 
     if (!no_repo) {
@@ -92,9 +100,13 @@ bool Init::execute() {
 
         // Addd .clangd to .gitignore
         if(!no_lsp) {
-            std::ofstream gitignore(os_path({dir_name, ".gitignore"}));
-            gitignore << ".clangd\n";
-            gitignore.close();
+            std::string gitignore_path = os_path({dir_name, ".gitignore"});
+            auto gitignore = create_file(gitignore_path);
+            if(!gitignore) {
+                print_error("Failed to create file `", gitignore_path, "`");
+                return false;
+            }
+            *gitignore << ".clangd\n";
         }
 
         // Make initial commit
