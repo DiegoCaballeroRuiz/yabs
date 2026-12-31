@@ -6,6 +6,8 @@
     - You can also add only overrides to the build script to make it leaner
 - Recursive inclusion of include directories. (via `yabs:add_include_dir`)
 - Recursive building of .c and .cpp files. (via `yabs:add_src_dir`)
+- Initial setup of projects to work with yabs with example build scripts (`yabs init <DIR>`)
+- Release and debug profiles, compiling with and without optimizations and debug info (`yabs build (--release)`)
 
 ## On the roadmap
 - Platform agnostic: Compiles code for *Linux*, *Windows* and *MacOS*. (This might actually work, I just haven't tested on platforms other than linux)
