@@ -21,7 +21,7 @@ bool Run::execute() {
     }
 
     std::filesystem::path executable_path = os_path({config.output_dir, config.output_name});
-    if(!run_cmd(os_path({".", executable_path}).string())) {
+    if(!run_cmd(os_path({".", executable_path}).string(), std::filesystem::current_path(), yabs::NO_SILENCE)) {
         print_error("Application failed in runtime");
         return false;
     };
