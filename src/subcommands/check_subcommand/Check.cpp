@@ -128,7 +128,7 @@ void Check::set_defaults() {
 bool Check::init(Args& args) {
     parser.register_flag("--help",    &help,       "print this message");
     parser.register_flag("--release", &release,    "compile in release mode (optimizations and stripped debug info)");
-    parser.register_flag("--verbose", &verbose,    "display extra information about the build and during the build process");
+    parser.register_flag("--verbose", &verbose,    "display information about the build configuration after checking");
     parser.register_flag("--cpp",     &cpp,        "if no language version is specified, use C++11 instead of C99");
     parser.register_flag("--file",    &build_file, "the name of the build script file (`build.lua` by default)");
 
@@ -136,6 +136,11 @@ bool Check::init(Args& args) {
 }
 
 bool Check::execute() {
+    if(help) {
+        print_usage();
+        return true;
+    }
+
     if(!std::filesystem::exists(build_file)) {
 
         if(build_file != DEFAULT_FILE) {

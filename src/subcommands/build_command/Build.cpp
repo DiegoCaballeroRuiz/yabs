@@ -29,6 +29,11 @@ bool Build::init(Args& args) {
 }
 
 bool Build::execute() {
+    if(help) {
+        print_usage();
+        return true;
+    }
+
     if(!Check::execute()) {
         return false;
     }
