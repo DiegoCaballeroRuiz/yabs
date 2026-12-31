@@ -11,6 +11,7 @@ protected:
     // Optional arguments
     bool no_lsp;
     int jobs;
+    std::string build_dir;
 public:
     Build(const std::string& name = "yabs build");
     virtual ~Build() = default;
