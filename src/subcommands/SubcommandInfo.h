@@ -12,6 +12,7 @@
 #include "Help.h"
 #include "Install.h"
 #include "Check.h"
+#include "Clean.h"
 
 namespace yabs {
 
@@ -69,7 +70,13 @@ namespace yabs {
             "install",
             "install the binary output of the build in release mode",
             construct_subcommand<Install>,
-        }
+        },
+
+        SubcommandInfo {
+            "clean",
+            "remove the output and build directories",
+            construct_subcommand<Clean>,
+        },
     };
 
     void print_subcommands();
