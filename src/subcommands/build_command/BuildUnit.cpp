@@ -1,4 +1,4 @@
- #include "BuildState.h"
+ #include "BuildUnit.h"
 #include "Utils.h"
 
 #include <filesystem>
@@ -7,7 +7,7 @@
 
 using namespace yabs;
 
-BuildState::BuildState(const BuildConfig& config)
+BuildUnit::BuildUnit(const BuildConfig& config)
     : remaining_source_files(), include_dirs()
 {
     for(auto dir : config.include_dirs) {
@@ -22,7 +22,7 @@ BuildState::BuildState(const BuildConfig& config)
         append_libs(dir.path, dir.options.recursive);
 }
 
-std::optional<std::filesystem::path> BuildState::pop_source_file() {
+std::optional<std::filesystem::path> BuildUnit::pop_source_file() {
     if(remaining_source_files.empty()) return std::nullopt;
 
     std::filesystem::path file = remaining_source_files.back();
@@ -30,7 +30,7 @@ std::optional<std::filesystem::path> BuildState::pop_source_file() {
     return file;
 }
 
-std::string BuildState::include(bool windows_style) const {
+std::string BuildUnit::include(bool windows_style) const {
     std::stringstream ss;
     std::string include_flag = windows_style ? "/I" : "-I";
 
@@ -40,7 +40,7 @@ std::string BuildState::include(bool windows_style) const {
     return ss.str();
 }
 
-std::string BuildState::libs() const {
+std::string BuildUnit::libs() const {
     std::stringstream ss;
 
     for(const std::filesystem::path& file : lib_files) 
@@ -49,7 +49,7 @@ std::string BuildState::libs() const {
     return ss.str();
 }
 
-void BuildState::append_include_recursive(const std::filesystem::path& path) {
+void BuildUnit::append_include_recursive(const std::filesystem::path& path) {
     if(!std::filesystem::exists(path)) 
         print_error("Directory `", path.string(), "` does not exist (referenced as inlcude directory)");
 
@@ -61,7 +61,7 @@ void BuildState::append_include_recursive(const std::filesystem::path& path) {
     include_dirs.push_back(path);
 }
 
-void BuildState::append_src(const std::filesystem::path& path, bool recursive) {
+void BuildUnit::append_src(const std::filesystem::path& path, bool recursive) {
     if(!std::filesystem::exists(path)) 
         print_error("Directory `", path.string(), "` does not exist (referenced as source code directory)");
 
@@ -79,7 +79,7 @@ void BuildState::append_src(const std::filesystem::path& path, bool recursive) {
 }
 
 
-void BuildState::append_libs(const std::filesystem::path& path, bool recursive) {
+void BuildUnit::append_libs(const std::filesystem::path& path, bool recursive) {
     if(!std::filesystem::exists(path)) 
         print_error("Directory `", path.string(), "` does not exist (referenced as library code directory)");
 
