@@ -26,7 +26,7 @@ protected:
     BuildConfig config;
     std::vector<BuildConfig> task_configs;
 public:
-    Check(const std::string name);
+    Check(const std::string name = "yabs check");
     ~Check() = default;
 
     virtual bool init(Args& args) override;

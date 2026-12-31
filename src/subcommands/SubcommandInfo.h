@@ -11,6 +11,7 @@
 #include "Run.h"
 #include "Help.h"
 #include "Install.h"
+#include "Check.h"
 
 namespace yabs {
 
@@ -44,6 +45,12 @@ namespace yabs {
             "new",
             "create and initialize a new directory for a project that uses yabs as the build system",
             construct_subcommand<New>,
+        },
+
+        SubcommandInfo {
+            "check",
+            "ensure that the build script is runnable",
+            construct_subcommand<Check>,
         },
 
         SubcommandInfo {
