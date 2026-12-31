@@ -50,7 +50,7 @@ bool Build::execute() {
         return false;
     }
 
-    if(!compiler::works(*compiler)) {
+    if(!config.preferred_compiler.empty() && !compiler::works(*compiler)) {
         print_error("Specified compiler is not available or does not work");
         return false;
     }
@@ -80,14 +80,23 @@ bool Build::execute() {
     BuildUnit state(config);
 
     // Output the assembled files
-    std::string include_string   = state.include(on_windows);
-    std::string assembler_flag   = on_windows ? "/c"   : "-c";
-    std::string output_flag      = on_windows ? "/Fo"  : "-o ";
-    std::string output_extension = on_windows ? ".obj" : ".o";
+    std::string include_string    = state.include(on_windows);
+    std::string assembler_flag    = on_windows  ? "/c"   : "-c";
+    std::string output_flag       = on_windows  ? "/Fo"  : "-o ";
+    std::string output_extension  = on_windows  ? ".obj" : ".o";
+    std::string debug_flag        = on_windows  ? "/Z7"  : "-g";
+    std::string optimization_none = on_windows  ? "/0d"  : "-O0";
+    std::string optimization_max  = on_windows  ? "/02 /MD /NDEBUG" : "-O2 -DNDEBUG";
+
+    std::string opt_and_debug = release 
+                ? optimization_max
+                : (debug_flag + " " + optimization_none);
 
     while(auto file = state.pop_source_file()) {
         std::string compile_command = 
             *compiler
+            + " "
+            + opt_and_debug
             + " " 
             + include_string 
             + " " 
@@ -130,19 +139,19 @@ bool Build::execute() {
     if(on_windows) {
         switch(config.output_type) {
             case BuildConfig::OutputType::Executable:
-                compile_command = *compiler + " " + build_dir + "\\*.o " + libs_to_link + " /Fe " + output_path.string() + ".exe";
+                compile_command = *compiler + " " + opt_and_debug + " " + build_dir + "\\*.o " + libs_to_link + " /Fe " + output_path.string() + ".exe";
                 break;
             case BuildConfig::OutputType::StaticLibrary:
                 compile_command = "lib /OUT:" + output_path.string() + ".lib " + build_dir + "\\*.o " + libs_to_link;
                 break;
             case BuildConfig::OutputType::DynamicLibrary:
-                compile_command = *compiler + " /LD " + build_dir + "\\*.o " + libs_to_link + " /Fe " + output_path.string() + ".dll";
+                compile_command = *compiler + " " + opt_and_debug + " /LD " + build_dir + "\\*.o " + libs_to_link + " /Fe " + output_path.string() + ".dll";
                 break;
         }
     } else {
         switch(config.output_type) {
             case BuildConfig::OutputType::Executable:
-                compile_command = *compiler + " " + build_dir + "/*.o " + libs_to_link + "-o " + output_path.string();
+                compile_command = *compiler + " " + opt_and_debug + " " + build_dir + "/*.o " + libs_to_link + "-o " + output_path.string();
                 break;
             case BuildConfig::OutputType::StaticLibrary:
                 if(!libs_to_link.empty()) {
@@ -152,7 +161,7 @@ bool Build::execute() {
                 compile_command = "ar rcs " + output_path.string() + ".a " + build_dir + "/*.o";
                 break;
             case BuildConfig::OutputType::DynamicLibrary:
-                compile_command = *compiler + " -shared -fPIC " + build_dir + "/*.o " + libs_to_link + " -o " + output_path.string() + ".so";
+                compile_command = *compiler + " " + opt_and_debug +  " -shared -fPIC " + build_dir + "/*.o " + libs_to_link + " -o " + output_path.string() + ".so";
                 break;
         }
     }
