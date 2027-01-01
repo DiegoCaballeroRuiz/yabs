@@ -1,4 +1,5 @@
 #include "BuildAPI.h"
+#include "lauxlib.h"
 
 #include <cstddef>
 #include <filesystem>
@@ -31,6 +32,9 @@ void lapi::create_yabs_table(TaskCollection* tasks, bool profile, lua_State* L) 
 
         {"set_preferred_compiler", lapi::set_preferred_compiler},
 
+        {"create_task", lapi::create_task},
+        {"depends_on", lapi::depends_on},
+
         {nullptr, nullptr},
     };
 
@@ -50,14 +54,14 @@ void lapi::create_yabs_table(TaskCollection* tasks, bool profile, lua_State* L) 
     lua_setglobal(L, "yabs");
 }
 
-std::string get_task_name(lua_State *L) {
-    // Check if it's a method
-    luaL_checktype(L, 1, LUA_TTABLE);
+std::string get_task_name(lua_State *L, int index = 1) {
+    // Check if it's a table
+    luaL_checktype(L, index, LUA_TTABLE);
 
     const char* name_ptr;
     std::size_t name_len;
 
-    lua_getfield(L, 1, "name");
+    lua_getfield(L, index, "name");
     if (!lua_isnil(L, -1)) {
         luaL_checktype(L, -1, LUA_TSTRING);
         name_ptr = lua_tolstring(L, -1, &name_len);
@@ -233,5 +237,59 @@ int lapi::set_preferred_compiler(lua_State* L) {
     const char* comp_ptr = luaL_checklstring(L, 2, &comp_len);
 
     tasks->at(task_name).preferred_compiler = std::string(comp_ptr, comp_len);
+    return 0;
+}
+
+int lapi::create_task(lua_State* L) {
+    // Methods to push
+    constexpr luaL_Reg methods[] = {
+        {"set_language_version", lapi::set_language_version},
+
+        {"add_src_dir",     lapi::add_src_dir},
+        {"add_include_dir", lapi::add_include_dir},
+        {"add_lib_dir",     lapi::add_lib_dir},
+
+        {"set_output_type", lapi::set_output_type},
+        {"set_output_name", lapi::set_output_name},
+        {"set_output_dir",  lapi::set_output_dir},
+
+        {"set_preferred_compiler", lapi::set_preferred_compiler},
+
+        {nullptr, nullptr},
+    };
+
+    // Push task name and set it to "default"
+    const char* name = luaL_checkstring(L, 2);
+
+    // Create the task BuildConfig
+    auto* tasks = static_cast<TaskCollection*>(lua_touserdata(L, lua_upvalueindex(1)));
+    tasks->try_emplace(name, name);
+
+    lua_newtable(L);
+    lua_pushstring(L, name);
+    lua_setfield(L, -2, "name");
+
+    lua_pushvalue(L, lua_upvalueindex(1));
+    luaL_setfuncs(L, methods, 1);
+
+    return 1;
+}
+
+int lapi::depends_on(lua_State* L) {
+    TaskCollection* tasks = static_cast<TaskCollection*>(lua_touserdata(L, lua_upvalueindex(1)));
+    std::string task_name = get_task_name(L);
+
+    // Check if everything is a job
+    const int N_ARGS = lua_gettop(L);
+    for (int i = 2; i <= N_ARGS; ++i) {
+        luaL_checktype(L, i, LUA_TTABLE);
+    }
+
+    for (int i = 2; i <= N_ARGS; ++i) {
+        std::string dependency_name = get_task_name(L, i);
+        std::size_t id = tasks->at(dependency_name).get_id();
+        tasks->at(task_name).add_dependency(id);
+    }
+
     return 0;
 }

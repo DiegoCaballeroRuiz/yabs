@@ -74,7 +74,8 @@ public:
 
     // Dependency management
     const std::string& get_name() const;
-    void add_dependency(const BuildConfig* unit);
+    std::size_t get_id() const;
+    void add_dependency(std::size_t dependency_id);
 
     using DependencyGraph = std::vector<DependencyNode>;
     inline static const DependencyGraph& graph() { 

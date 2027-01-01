@@ -66,6 +66,15 @@ bool Build::compile_task(const BuildConfig& config) {
         *gitignore << GITIGNORE_MSG << "*\n";
     }
 
+    // Create the task subdirectory
+    std::filesystem::path intermediate_dir = os_path({build_dir, config.get_name()});
+    if(!std::filesystem::exists(intermediate_dir)) {
+        if(!std::filesystem::create_directory(intermediate_dir)) {
+            print_error("Failed to create directory `", intermediate_dir, "`");
+            return false;
+        }
+    }
+
     bool on_windows = compiler::windows_style(*compiler);
 
     // Output the assembled files
@@ -95,7 +104,7 @@ bool Build::compile_task(const BuildConfig& config) {
             + file->string()
             + " "
             + output_flag
-            + os_path({build_dir, file->stem().string()}).string()
+            + os_path({intermediate_dir, file->stem().string()}).string()
             + output_extension;
 
         if(!run_cmd(compile_command, std::filesystem::current_path(), ONLY_STDERR)) {
@@ -129,30 +138,47 @@ bool Build::compile_task(const BuildConfig& config) {
     if(on_windows) {
         switch(config.output_type) {
             case BuildConfig::OutputType::Executable:
-                compile_command = *compiler + " " + opt_and_debug + " " + build_dir + "\\*.o " + libs_to_link + " /Fe " + output_path.string() + ".exe";
-                break;
+              compile_command =
+                  *compiler + " " + opt_and_debug + " " +
+                  intermediate_dir.string() + "\\*.o " +
+                  libs_to_link + " /Fe " + output_path.string() + ".exe";
+              break;
             case BuildConfig::OutputType::StaticLibrary:
-                compile_command = "lib /OUT:" + output_path.string() + ".lib " + build_dir + "\\*.o " + libs_to_link;
-                break;
+              compile_command =
+                  "lib /OUT:" + output_path.string() + ".lib " +
+                  intermediate_dir.string() + "\\*.o " +
+                  libs_to_link;
+              break;
             case BuildConfig::OutputType::DynamicLibrary:
-                compile_command = *compiler + " " + opt_and_debug + " /LD " + build_dir + "\\*.o " + libs_to_link + " /Fe " + output_path.string() + ".dll";
-                break;
+              compile_command =
+                  *compiler + " " + opt_and_debug + " /LD " +
+                  intermediate_dir.string() + "\\*.o " +
+                  libs_to_link + " /Fe " + output_path.string() + ".dll";
+              break;
         }
     } else {
         switch(config.output_type) {
             case BuildConfig::OutputType::Executable:
-                compile_command = *compiler + " " + opt_and_debug + " " + build_dir + "/*.o " + libs_to_link + "-o " + output_path.string();
-                break;
+              compile_command =
+                  *compiler + " " + opt_and_debug + " " +
+                  intermediate_dir.string() + "/*.o " +
+                  libs_to_link + "-o " + output_path.string();
+              break;
             case BuildConfig::OutputType::StaticLibrary:
                 if(!libs_to_link.empty()) {
                     print_error("linking static libraries to a static library output is not supported");
                     return false;
                 }
-                compile_command = "ar rcs " + output_path.string() + ".a " + build_dir + "/*.o";
+                compile_command =
+                    "ar rcs " + output_path.string() + ".a " +
+                    intermediate_dir.string() + "/*.o";
                 break;
             case BuildConfig::OutputType::DynamicLibrary:
-                compile_command = *compiler + " " + opt_and_debug +  " -shared -fPIC " + build_dir + "/*.o " + libs_to_link + " -o " + output_path.string() + ".so";
-                break;
+              compile_command =
+                  *compiler + " " + opt_and_debug + " -shared -fPIC " +
+                  intermediate_dir.string() + "/*.o " +
+                  libs_to_link + " -o " + output_path.string() + ".so";
+              break;
         }
     }
 

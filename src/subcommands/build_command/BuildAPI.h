@@ -14,7 +14,6 @@ void create_yabs_table(TaskCollection* tasks, bool profile, lua_State* L);
 // "Static" functions
 int dir(lua_State* L);
 int build_profile(lua_State* L);
-// TODO: int create_task(lua_State* L);
 
 // Methods
 int set_language_version(lua_State* L);
@@ -29,7 +28,8 @@ int set_output_dir(lua_State* L);
 
 int set_preferred_compiler(lua_State* L);
 
-// TODO: int depends_on(lua_State* L);
+int create_task(lua_State* L);
+int depends_on(lua_State* L);
 
 } // namespace lapi 
 
