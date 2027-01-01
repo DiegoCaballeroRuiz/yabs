@@ -75,6 +75,6 @@ function yabs.build_profile() end
 --- Create a new task
 ---@param name string
 ---@return task
-function yabs.create_task(name) end
+function yabs:create_task(name) end
 
 return yabs
