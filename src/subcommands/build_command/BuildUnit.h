@@ -10,6 +10,7 @@
 namespace yabs {
 
 class BuildUnit {
+    // Compilation information
     std::vector<std::filesystem::path> remaining_source_files;
     std::vector<std::filesystem::path> include_dirs;
     std::vector<std::filesystem::path> lib_files;
@@ -21,9 +22,11 @@ public:
     BuildUnit(const BuildConfig& config);
     ~BuildUnit() = default;
 
+
+    // During compilation information and state
     std::optional<std::filesystem::path> pop_source_file();
-    std::string include(bool windows_style) const;
-    std::string libs() const;
+    std::string include_flags(bool windows_style) const;
+    std::string lib_flags() const;
 };
 
 } // namespace yabs

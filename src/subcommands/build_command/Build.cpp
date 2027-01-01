@@ -27,16 +27,7 @@ bool Build::init(Args& args) {
     return Check::init(args);
 }
 
-bool Build::execute() {
-    if(help) {
-        print_usage();
-        return true;
-    }
-
-    if(!Check::execute()) {
-        return false;
-    }
-
+bool Build::compile_task(const BuildConfig& config) {
     // Get the compiler
     bool is_cpp = config.language_version >= BuildConfig::LanguageVersion::CPP_11;
 
@@ -55,8 +46,7 @@ bool Build::execute() {
     }
 
     print_info("detected `", *compiler, "` compiler available");
-    bool on_windows = compiler::windows_style(*compiler);
-    if(on_windows) print_info("`", *compiler, "` is a msvc style compiler");
+
 
     // Create the build file directory
     if(!std::filesystem::exists(build_dir)) {
@@ -75,11 +65,11 @@ bool Build::execute() {
         *gitignore << GITIGNORE_MSG << "*\n";
     }
 
-
-    BuildUnit state(config);
+    bool on_windows = compiler::windows_style(*compiler);
 
     // Output the assembled files
-    std::string include_string    = state.include(on_windows);
+    BuildUnit unit(config);
+    std::string include_string    = unit.include_flags(on_windows);
     std::string assembler_flag    = on_windows  ? "/c"   : "-c";
     std::string output_flag       = on_windows  ? "/Fo"  : "-o ";
     std::string output_extension  = on_windows  ? ".obj" : ".o";
@@ -91,7 +81,7 @@ bool Build::execute() {
                 ? optimization_max
                 : (debug_flag + " " + optimization_none);
 
-    while(auto file = state.pop_source_file()) {
+    while(auto file = unit.pop_source_file()) {
         std::string compile_command = 
             *compiler
             + " "
@@ -132,7 +122,7 @@ bool Build::execute() {
         print_info("Created file `", gitignore_path.string(), "`");
     }
 
-    std::string libs_to_link = state.libs();
+    std::string libs_to_link = unit.lib_flags();
     std::filesystem::path output_path = os_path({config.output_dir, config.output_name});
     std::string compile_command;
     if(on_windows) {
@@ -172,4 +162,19 @@ bool Build::execute() {
 
     print_info("Program compiled succesfully");
     return true;
+    print_todo("build_unit not implemented");
+    return false;
+}
+
+bool Build::execute() {
+    if(help) {
+        print_usage();
+        return true;
+    }
+
+    if(!Check::execute()) {
+        return false;
+    }
+
+    return compile_task(task_configuration.at("default"));
 }

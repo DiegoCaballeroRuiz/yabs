@@ -1,17 +1,20 @@
 #include "Check.h"
 
 #include "BuildConfig.h"
-#include "Filesystem.h"
 #include "Utils.h"
 #include "LuaHandle.h"
+#include "Filesystem.h"
 #include "BuildAPI.h"
 
 using namespace yabs;
 
 Check::Check(const std::string name) 
     : Subcommand(name), help(false), release(false), verbose(false),
-    cpp(false), build_file(DEFAULT_FILE), config(), task_configs()
-{}
+    cpp(false), build_file(DEFAULT_BUILDSCRIPT), task_configuration()
+{
+    // Always create the default task configuration
+    task_configuration.emplace("default", BuildConfig("default"));
+}
 
 void display_config(const BuildConfig& config) {
     print_info("-------------------");
@@ -87,41 +90,43 @@ void display_config(const BuildConfig& config) {
 }
 
 void Check::set_defaults() {
-    // No language version specified
-    if(config.language_version == BuildConfig::LanguageVersion::NotSpecified) {
-        config.language_version = cpp 
-            ? BuildConfig::LanguageVersion::CPP_11
-            : BuildConfig::LanguageVersion::C99;
-    }
+    for(auto [name, config]: task_configuration) {
+        // No language version specified
+        if(config.language_version == BuildConfig::LanguageVersion::NotSpecified) {
+            config.language_version = cpp 
+                ? BuildConfig::LanguageVersion::CPP_11
+                : BuildConfig::LanguageVersion::C99;
+        }
 
-    // No src directories specified
-    if(config.src_dirs.empty()) {
-        config.src_dirs.push_back(
-            BuildConfig::AppendDir {
-                "src",
-                BuildConfig::AppendDir::Opts {true}
-            }
-        );
-    }
+        // No src directories specified
+        if(config.src_dirs.empty()) {
+            config.src_dirs.push_back(
+                    BuildConfig::AppendDir {
+                    "src",
+                    BuildConfig::AppendDir::Opts {true}
+                    }
+                    );
+        }
 
-    // No include directories specified
-    if(config.include_dirs.empty()) {
-        config.include_dirs.push_back(
-            BuildConfig::AppendDir {
-                "src",
-                BuildConfig::AppendDir::Opts {true}
-            }
-        );
-    }
+        // No include directories specified
+        if(config.include_dirs.empty()) {
+            config.include_dirs.push_back(
+                    BuildConfig::AppendDir {
+                    "src",
+                    BuildConfig::AppendDir::Opts {true}
+                    }
+                    );
+        }
 
-    // No output dir specified
-    if(config.output_dir.empty()) {
-        config.output_dir = os_path({"target", release ? "release" : "debug"});
-    }
+        // No output dir specified
+        if(config.output_dir.empty()) {
+            config.output_dir = os_path({"target", release ? "release" : "debug"});
+        }
 
-    // No output name specified
-    if(config.output_name.empty()) {
-        config.output_name = "default"; // TODO: change to something meaningfull once jobs are included in the mix
+        // No output name specified
+        if(config.output_name.empty()) {
+            config.output_name = name; // TODO: change to something meaningfull once jobs are included in the mix
+        }
     }
 }
 
@@ -143,13 +148,13 @@ bool Check::execute() {
 
     if(!std::filesystem::exists(build_file)) {
 
-        if(build_file != DEFAULT_FILE) {
+        if(build_file != DEFAULT_BUILDSCRIPT) {
             print_error("build file with name `", build_file, "` not found");
             return false;
         } else {
             print_info("no `build.lua` file found. Using default configuration...");
             set_defaults();
-            if(verbose) display_config(config);
+            if(verbose) display_config(task_configuration.at("default"));
             return true;
         }
     }
@@ -157,7 +162,7 @@ bool Check::execute() {
     LuaHandle lua;
     lua_State* L = lua.state();
 
-    lapi::create_yabs_table(&config, release, L);
+    lapi::create_yabs_table(&task_configuration, release, L);
 
     if(luaL_dofile(L, build_file.c_str()) != LUA_OK) {
         print_error("Failed to run build script: ", lua_tostring(L, -1));
@@ -166,7 +171,7 @@ bool Check::execute() {
     }
 
     set_defaults();
-    if(verbose) display_config(config);
+    if(verbose) display_config(task_configuration.at("default"));
 
     return true;
 }

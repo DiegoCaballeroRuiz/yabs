@@ -1,4 +1,5 @@
  #include "BuildUnit.h"
+#include "BuildConfig.h"
 #include "Utils.h"
 
 #include <filesystem>
@@ -30,7 +31,7 @@ std::optional<std::filesystem::path> BuildUnit::pop_source_file() {
     return file;
 }
 
-std::string BuildUnit::include(bool windows_style) const {
+std::string BuildUnit::include_flags(bool windows_style) const {
     std::stringstream ss;
     std::string include_flag = windows_style ? "/I" : "-I";
 
@@ -40,7 +41,7 @@ std::string BuildUnit::include(bool windows_style) const {
     return ss.str();
 }
 
-std::string BuildUnit::libs() const {
+std::string BuildUnit::lib_flags() const {
     std::stringstream ss;
 
     for(const std::filesystem::path& file : lib_files) 
@@ -77,7 +78,6 @@ void BuildUnit::append_src(const std::filesystem::path& path, bool recursive) {
         }
     }
 }
-
 
 void BuildUnit::append_libs(const std::filesystem::path& path, bool recursive) {
     if(!std::filesystem::exists(path)) 

@@ -25,12 +25,14 @@ bool Clean::execute() {
         return false;
     }
 
-    if(std::filesystem::exists(config.output_dir)) {
-        if(std::filesystem::remove_all(config.output_dir) == -1) {
-            print_error("Failed to remove directory `", config.output_dir, "`");
-            return false;
+    for(auto [name, config] : task_configuration) {
+        if(std::filesystem::exists(config.output_dir)) {
+            if(std::filesystem::remove_all(config.output_dir) == -1) {
+                print_error("Failed to remove directory `", config.output_dir, "`");
+                return false;
+            }
+            print_info("Removed directory `", config.output_dir.string(), "`");
         }
-        print_info("Removed directory `", config.output_dir.string(), "`");
     }
 
     if(std::filesystem::exists(build_dir)) {

@@ -9,12 +9,13 @@
 namespace yabs {
 
 class Check : public Subcommand {
-    // Constants
-    const std::string DEFAULT_FILE = "build.lua";
-
     // Private methods
     void set_defaults();
 protected:
+    // Constants
+    const std::string DEFAULT_BUILDSCRIPT = "build.lua";
+    const std::string DEFAULT_BUILDDIR    = "build";
+
     // Optional arguments
     bool help;
     bool release;
@@ -23,8 +24,7 @@ protected:
     std::string build_file;
 
     // Configuration
-    BuildConfig config;
-    std::vector<BuildConfig> task_configs;
+    TaskCollection task_configuration;
 public:
     Check(const std::string name = "yabs check");
     ~Check() = default;

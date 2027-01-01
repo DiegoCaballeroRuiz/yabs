@@ -1,13 +1,12 @@
 #include "BuildAPI.h"
 
+#include <cstddef>
 #include <filesystem>
 #include <string>
 
-#include "BuildConfig.h"
-
 using namespace yabs;
 
-void lapi::create_yabs_table(BuildConfig* config, bool profile, lua_State* L) {
+void lapi::create_yabs_table(TaskCollection* tasks, bool profile, lua_State* L) {
     lua_newtable(L);
 
     // "Static" functions to push
@@ -35,16 +34,38 @@ void lapi::create_yabs_table(BuildConfig* config, bool profile, lua_State* L) {
         {nullptr, nullptr},
     };
 
+    // Push task name and set it to "default"
+    lua_pushstring(L, "default");
+    lua_setfield(L, -2, "name");
+
     // Push "static" functions with access to build profile
     lua_pushboolean(L, profile);
     luaL_setfuncs(L, funcs, 1);
 
-    // Push methods with access to config pointer
-    lua_pushlightuserdata(L, config);
+    // Push methods with access to tasks configuration pointer
+    lua_pushlightuserdata(L, tasks);
     luaL_setfuncs(L, methods, 1);
 
     // Push table
     lua_setglobal(L, "yabs");
+}
+
+std::string get_task_name(lua_State *L) {
+    // Check if it's a method
+    luaL_checktype(L, 1, LUA_TTABLE);
+
+    const char* name_ptr;
+    std::size_t name_len;
+
+    lua_getfield(L, 1, "name");
+    if (!lua_isnil(L, -1)) {
+        luaL_checktype(L, -1, LUA_TSTRING);
+        name_ptr = lua_tolstring(L, -1, &name_len);
+    }
+
+    lua_pop(L, 1);
+
+    return std::string(name_ptr, name_len);
 }
 
 int lapi::dir(lua_State* L) {
@@ -76,7 +97,8 @@ int lapi::build_profile(lua_State* L) {
 }
 
 int lapi::set_language_version(lua_State* L) {
-    BuildConfig* config = static_cast<BuildConfig*>(lua_touserdata(L, lua_upvalueindex(1)));
+    TaskCollection* tasks = static_cast<TaskCollection*>(lua_touserdata(L, lua_upvalueindex(1)));
+    std::string task_name = get_task_name(L);
 
     std::size_t version_len = 0;
     const char* version_ptr = luaL_checklstring(L, 2, &version_len);
@@ -84,25 +106,25 @@ int lapi::set_language_version(lua_State* L) {
     std::string version(version_ptr, version_len);
 
     if(version == "ANSI C") {
-        config->language_version = BuildConfig::LanguageVersion::ANSI_C;
+        tasks->at(task_name).language_version = BuildConfig::LanguageVersion::ANSI_C;
     } else if(version == "C99") {
-        config->language_version = BuildConfig::LanguageVersion::C99;
+        tasks->at(task_name).language_version = BuildConfig::LanguageVersion::C99;
     } else if(version == "C11") {
-        config->language_version = BuildConfig::LanguageVersion::C11;
+        tasks->at(task_name).language_version = BuildConfig::LanguageVersion::C11;
     } else if(version == "C17") {
-        config->language_version = BuildConfig::LanguageVersion::C17;
+        tasks->at(task_name).language_version = BuildConfig::LanguageVersion::C17;
     } else if(version == "C23") {
-        config->language_version = BuildConfig::LanguageVersion::C23;
+        tasks->at(task_name).language_version = BuildConfig::LanguageVersion::C23;
     } else if(version == "C++11") {
-        config->language_version = BuildConfig::LanguageVersion::CPP_11;
+        tasks->at(task_name).language_version = BuildConfig::LanguageVersion::CPP_11;
     } else if(version == "C++14") {
-        config->language_version = BuildConfig::LanguageVersion::CPP_14;
+        tasks->at(task_name).language_version = BuildConfig::LanguageVersion::CPP_14;
     } else if(version == "C++17") {
-        config->language_version = BuildConfig::LanguageVersion::CPP_17;
+        tasks->at(task_name).language_version = BuildConfig::LanguageVersion::CPP_17;
     } else if(version == "C++20") {
-        config->language_version = BuildConfig::LanguageVersion::CPP_20;
+        tasks->at(task_name).language_version = BuildConfig::LanguageVersion::CPP_20;
     } else if(version == "C++23") {
-        config->language_version = BuildConfig::LanguageVersion::CPP_23;
+        tasks->at(task_name).language_version = BuildConfig::LanguageVersion::CPP_23;
     }
 
     else return luaL_argerror(L, 2, "unknown language version");
@@ -134,28 +156,32 @@ static BuildConfig::AppendDir read_append_dir(lua_State* L) {
 }
 
 int lapi::add_src_dir(lua_State* L) {
-    BuildConfig* config = static_cast<BuildConfig*>(lua_touserdata(L, lua_upvalueindex(1)));
-    config->src_dirs.push_back(read_append_dir(L));
+    TaskCollection* tasks = static_cast<TaskCollection*>(lua_touserdata(L, lua_upvalueindex(1)));
+    std::string task_name = get_task_name(L);
+    tasks->at(task_name).src_dirs.push_back(read_append_dir(L));
 
     return 0;
 }
 
 int lapi::add_include_dir(lua_State* L) {
-    BuildConfig* config = static_cast<BuildConfig*>(lua_touserdata(L, lua_upvalueindex(1)));
-    config->include_dirs.push_back(read_append_dir(L));
+    TaskCollection* tasks = static_cast<TaskCollection*>(lua_touserdata(L, lua_upvalueindex(1)));
+    std::string task_name = get_task_name(L);
+    tasks->at(task_name).include_dirs.push_back(read_append_dir(L));
 
     return 0;
 }
 
 int lapi::add_lib_dir(lua_State* L) {
-    BuildConfig* config = static_cast<BuildConfig*>(lua_touserdata(L, lua_upvalueindex(1)));
-    config->lib_dirs.push_back(read_append_dir(L));
+    TaskCollection* tasks = static_cast<TaskCollection*>(lua_touserdata(L, lua_upvalueindex(1)));
+    std::string task_name = get_task_name(L);
+    tasks->at(task_name).lib_dirs.push_back(read_append_dir(L));
 
     return 0;
 }
 
 int lapi::set_output_type(lua_State* L) {
-    BuildConfig* config = static_cast<BuildConfig*>(lua_touserdata(L, lua_upvalueindex(1)));
+    TaskCollection* tasks = static_cast<TaskCollection*>(lua_touserdata(L, lua_upvalueindex(1)));
+    std::string task_name = get_task_name(L);
 
     std::size_t type_len = 0;
     const char* type_ptr = luaL_checklstring(L, 2, &type_len);
@@ -163,13 +189,13 @@ int lapi::set_output_type(lua_State* L) {
     std::string type(type_ptr, type_len);
 
     if(type == "executable") {
-        config->output_type = BuildConfig::OutputType::Executable;
+        tasks->at(task_name).output_type = BuildConfig::OutputType::Executable;
     }
     else if(type == "staticlib") {
-        config->output_type = BuildConfig::OutputType::StaticLibrary;
+        tasks->at(task_name).output_type = BuildConfig::OutputType::StaticLibrary;
     }
     else if(type == "dynamiclib") {
-        config->output_type = BuildConfig::OutputType::DynamicLibrary;
+        tasks->at(task_name).output_type = BuildConfig::OutputType::DynamicLibrary;
     }
 
     else return luaL_argerror(L, 2, "unknown output type. Valid types are `executable`, `staticlib` and `dynamiclib`");
@@ -178,31 +204,34 @@ int lapi::set_output_type(lua_State* L) {
 }
 
 int lapi::set_output_name(lua_State* L) {
-    BuildConfig* config = static_cast<BuildConfig*>(lua_touserdata(L, lua_upvalueindex(1)));
+    TaskCollection* tasks = static_cast<TaskCollection*>(lua_touserdata(L, lua_upvalueindex(1)));
+    std::string task_name = get_task_name(L);
 
     std::size_t name_len = 0;
     const char* name_ptr = luaL_checklstring(L, 2, &name_len);
 
-    config->output_name = std::string(name_ptr, name_len);
+    tasks->at(task_name).output_name = std::string(name_ptr, name_len);
     return 0;
 }
 
 int lapi::set_output_dir(lua_State* L) {
-    BuildConfig* config = static_cast<BuildConfig*>(lua_touserdata(L, lua_upvalueindex(1)));
+    TaskCollection* tasks = static_cast<TaskCollection*>(lua_touserdata(L, lua_upvalueindex(1)));
+    std::string task_name = get_task_name(L);
 
     std::size_t dir_len = 0;
     const char* dir_ptr = luaL_checklstring(L, 2, &dir_len);
 
-    config->output_dir = std::filesystem::path(std::string(dir_ptr, dir_len));
+    tasks->at(task_name).output_dir = std::filesystem::path(std::string(dir_ptr, dir_len));
     return 0;
 }
 
 int lapi::set_preferred_compiler(lua_State* L) {
-    BuildConfig* config = static_cast<BuildConfig*>(lua_touserdata(L, lua_upvalueindex(1)));
+    TaskCollection* tasks = static_cast<TaskCollection*>(lua_touserdata(L, lua_upvalueindex(1)));
+    std::string task_name = get_task_name(L);
 
     std::size_t comp_len = 0;
     const char* comp_ptr = luaL_checklstring(L, 2, &comp_len);
 
-    config->preferred_compiler = std::string(comp_ptr, comp_len);
+    tasks->at(task_name).preferred_compiler = std::string(comp_ptr, comp_len);
     return 0;
 }

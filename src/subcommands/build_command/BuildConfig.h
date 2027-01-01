@@ -2,13 +2,26 @@
 
 #include <cstdint>
 #include <filesystem>
+#include <string>
+#include <string_view>
+#include <unordered_map>
 #include <vector>
 
 namespace yabs {
 
-struct BuildConfig {
-    // Type definitions
+class BuildConfig {
+    // Dependency management
+    struct DependencyNode {
+        const BuildConfig* unit;
+        std::vector<std::size_t> dependencies;
+    };
+    inline static std::vector<DependencyNode> dependency_graph;
 
+    // Metadata
+    std::size_t id;
+    std::string name;
+public:
+    // Type definitions
     enum class LanguageVersion : uint8_t {
         NotSpecified,
 
@@ -42,8 +55,7 @@ struct BuildConfig {
         Opts options;
     };
 
-    // Struct contents
-
+    // Public contents
     LanguageVersion language_version;
 
     std::vector<AppendDir> src_dirs;
@@ -55,6 +67,21 @@ struct BuildConfig {
     std::filesystem::path output_dir;
 
     std::string preferred_compiler;
+
+    // Constructor
+    BuildConfig(const std::string& name);
+
+    // Dependency management
+    std::string_view get_name();
+    void add_dependency(const BuildConfig* unit);
+
+    using DependencyGraph = std::vector<DependencyNode>;
+    inline static const DependencyGraph& graph() { 
+        return dependency_graph; 
+    }
 };
+
+// Used to track tasks via name identifier
+using TaskCollection = std::unordered_map<std::string, BuildConfig>;
 
 } // namespace yabs  
