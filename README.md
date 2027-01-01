@@ -8,29 +8,34 @@
 - Recursive building of .c and .cpp files. (via `yabs:add_src_dir`)
 - Initial setup of projects to work with yabs with example build scripts (`yabs init <DIR>`)
 - Release and debug profiles, compiling with and without optimizations and debug info (`yabs build (--release)`)
+- A declarative task system to build dependencies
 
 ## On the roadmap
 - Platform agnostic: Compiles code for *Linux*, *Windows* and *MacOS*. (This might actually work, I just haven't tested on platforms other than linux)
 - Generation of `compile-commands.json` files for the clangd language server.
     - Automatic generation of a `.clangd` file aswell.
-- A declarative task system to build dependencies
 - Asyncronous work for faster builds
 - Incremental builds
 
-## Installation
-The only installation option is to build from source, ironically, using cmake
+## Building from source
+You can build `yabs` using `cmake`:
 ```bash
 $ git clone https://github.com/DiegoCaballeroRuiz/yabs
 $ cd yabs
 $ cmake -B build
-$ cmake --install build
+$ cmake --build build
 ```
 
-Once `yabs` is mature enough it will be built using itself (which you can already sort of do!)
+Or since version 0.2.0: the task update, you can build `yabs` with itself!
+```bash
+$ git clone https://github.com/DiegoCaballeroRuiz/yabs
+$ cd yabs
+$ yabs build --release
+```
 
 ## Known issues
 - `yabs` does not clean up object files that it no longer needs, it is recommended to run this as the build command:
 ```bash
-$ rm -rf .yabs/ && yabs build
+$ yabs clean --build-dir build && yabs build
 ```
 - `yabs` does not currently use the C/C++ version other than to use a C or C++ compiler.
