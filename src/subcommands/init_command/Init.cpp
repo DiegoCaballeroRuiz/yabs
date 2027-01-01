@@ -8,7 +8,7 @@ using namespace yabs;
 
 Init::Init(const std::string &name)
     : Subcommand(name), help(false), no_example(false), no_repo(false),
-      commit(false), no_lsp(false), cpp(false), branch_name("main")
+      commit(false), cpp(false), branch_name("main")
 {}
 
 bool Init::init(Args &args) {
@@ -19,7 +19,6 @@ bool Init::init(Args &args) {
     parser.register_flag("--commit",      &commit,      "make an initial commit for git");
     parser.register_flag("--branch",      &branch_name, "name of the default git branch (defaults to `main`)");
     parser.register_flag( "--no-example", &no_example,  "do not create an example `build.lua` and `src` directory");
-    parser.register_flag( "--no-lsp",     &no_lsp,      "do not create a .clangd file");
     parser.register_flag("--cpp",         &cpp,         "initialize the project for C++ instead of C");
 
     return Subcommand::init(args);
@@ -74,14 +73,6 @@ bool Init::execute() {
         }
     }
 
-    // Create .clangd lsp-info file
-    if(!no_lsp) {
-        std::filesystem::path clangd_path = os_path({dir_name, ".clangd"});
-        if(!create_file_with_content(clangd_path, embed::dot_clangd, embed::dot_clangd_len)) {
-            print_error("Could not create or write to file `", clangd_path.string(), "`");
-        }
-    }
-
     if (!no_repo) {
         // Initialize git repo
         if (!run_cmd("git init", dir_name)) {
@@ -93,17 +84,6 @@ bool Init::execute() {
         if (!run_cmd("git branch -M " + branch_name, dir_name)) {
             print_error("Failed to rename branch to `", branch_name, "` in the git repo located at `", dir_name, "`");
             return false;
-        }
-
-        // Addd .clangd to .gitignore
-        if(!no_lsp) {
-            std::filesystem::path gitignore_path = os_path({dir_name, ".gitignore"});
-            auto gitignore = create_file(gitignore_path);
-            if(!gitignore) {
-                print_error("Failed to create file `", gitignore_path.string(), "`");
-                return false;
-            }
-            *gitignore << ".clangd\n";
         }
 
         // Make initial commit

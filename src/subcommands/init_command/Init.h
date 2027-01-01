@@ -14,7 +14,6 @@ protected:
     bool no_example;
     bool no_repo;
     bool commit;
-    bool no_lsp;
     bool cpp;
     std::string branch_name;
 
