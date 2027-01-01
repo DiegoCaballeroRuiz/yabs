@@ -3,6 +3,7 @@
 #include <filesystem>
 #include <lua.hpp>
 #include <optional>
+#include <vector>
 
 #include "ArgParser.h"
 #include "BuildConfig.h"
@@ -166,6 +167,21 @@ bool Build::compile_task(const BuildConfig& config) {
     return false;
 }
 
+bool Build::dfs_build(std::size_t index, std::vector<bool>& visited) {
+    if(visited[index]) return true;
+
+    const BuildConfig::DependencyGraph& graph = BuildConfig::graph();
+    for(auto dependency : graph[index].dependencies) {
+        if(!dfs_build(dependency, visited)) {
+            return false;
+        }
+    }
+
+    visited[index] = true;
+    std::string task_name = graph[index].config->get_name();
+    return compile_task(task_configuration.at(graph[index].config->get_name()));
+}
+
 bool Build::execute() {
     if(help) {
         print_usage();
@@ -176,5 +192,12 @@ bool Build::execute() {
         return false;
     }
 
-    return compile_task(task_configuration.at("default"));
+    std::vector<bool> visited(BuildConfig::graph().size());
+    for(std::size_t i = 0; i < visited.size(); ++i) {
+        if(!dfs_build(i, visited)) {
+            return false;
+        };
+    }
+
+    return true;
 }

@@ -13,7 +13,7 @@ Check::Check(const std::string name)
     cpp(false), build_file(DEFAULT_BUILDSCRIPT), task_configuration()
 {
     // Always create the default task configuration
-    task_configuration.emplace("default", BuildConfig("default"));
+    task_configuration.try_emplace("default", "default");
 }
 
 void display_config(const BuildConfig& config) {
@@ -90,7 +90,7 @@ void display_config(const BuildConfig& config) {
 }
 
 void Check::set_defaults() {
-    for(auto [name, config]: task_configuration) {
+    for(auto& [name, config]: task_configuration) {
         // No language version specified
         if(config.language_version == BuildConfig::LanguageVersion::NotSpecified) {
             config.language_version = cpp 

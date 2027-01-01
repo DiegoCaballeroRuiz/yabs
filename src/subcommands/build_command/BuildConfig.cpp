@@ -1,4 +1,5 @@
 #include "BuildConfig.h"
+#include "Utils.h"
 
 using namespace yabs;
 
@@ -8,13 +9,14 @@ BuildConfig::BuildConfig(const std::string& name)
     output_type(), output_name(), output_dir(), preferred_compiler()
 {
     dependency_graph.push_back(DependencyNode{this, {}});
+    print_info("NAME IS: ", this->name);
 }
 
-std::string_view BuildConfig::get_name() {
+const std::string& BuildConfig::get_name() const {
+    print_info("NAME IN GETTER IS: ", name);
     return name;
 }
 
-std::string_view get_name();
 void BuildConfig::add_dependency(const BuildConfig* unit) {
     dependency_graph[id].dependencies.push_back(unit->id);
 }

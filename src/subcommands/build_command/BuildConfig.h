@@ -3,7 +3,6 @@
 #include <cstdint>
 #include <filesystem>
 #include <string>
-#include <string_view>
 #include <unordered_map>
 #include <vector>
 
@@ -12,7 +11,7 @@ namespace yabs {
 class BuildConfig {
     // Dependency management
     struct DependencyNode {
-        const BuildConfig* unit;
+        const BuildConfig* config;
         std::vector<std::size_t> dependencies;
     };
     inline static std::vector<DependencyNode> dependency_graph;
@@ -68,11 +67,13 @@ public:
 
     std::string preferred_compiler;
 
-    // Constructor
+    // Constructors
     BuildConfig(const std::string& name);
+    BuildConfig(const BuildConfig&) = delete;
+    BuildConfig& operator=(const BuildConfig&) = delete;
 
     // Dependency management
-    std::string_view get_name();
+    const std::string& get_name() const;
     void add_dependency(const BuildConfig* unit);
 
     using DependencyGraph = std::vector<DependencyNode>;

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <vector>
+
 #include "Check.h"
 #include "BuildConfig.h"
 
@@ -16,6 +18,7 @@ protected:
     std::string build_dir;
 
     bool compile_task(const BuildConfig& config);
+    bool dfs_build(std::size_t index, std::vector<bool>& visited);
 public:
     Build(const std::string& name = "yabs build");
     virtual ~Build() = default;
