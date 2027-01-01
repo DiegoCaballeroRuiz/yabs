@@ -1,4 +1,5 @@
 [Tt]arget/
 [Bb]uild/
+[Ll]ib/
 run.sh
 .clangd
